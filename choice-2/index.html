@@ -1336,5 +1336,72 @@ details.cad>summary::-webkit-details-marker{display:none}
 }
 </style>
 
+
+<style id="ncdot-mobile-dashboard-restructure">
+/* Mobile field-operations hierarchy: actionable work first, supporting systems second. */
+@media(max-width:899px){
+ #shell #persistentLoc{
+   position:relative!important;top:auto!important;z-index:2!important;
+   display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;
+   align-items:center!important;gap:8px!important;
+   min-height:0!important;padding:9px 12px!important;
+   margin:0 12px 12px!important;width:auto!important;
+   background:#fff!important;border:1px solid #d8e0e8!important;
+   border-left:4px solid #d6a044!important;border-radius:10px!important;
+   box-shadow:0 2px 8px #1426400a!important;
+ }
+ #shell #persistentLoc #plRoad{font-size:10px!important;color:#687b8e!important;font-weight:750!important;text-transform:uppercase;letter-spacing:.05em}
+ #shell #persistentLoc #plMM{font-size:16px!important;line-height:1.2!important;color:#1e2e4f!important}
+ #shell #persistentLoc #plSub{font-size:9px!important;line-height:1.2!important;color:#8291a0!important}
+ #shell #persistentLoc #plStatus{font-size:8px!important;letter-spacing:.04em;white-space:nowrap}
+ #shell #persistentLoc button{min-height:32px!important;padding:0 9px!important;font-size:10px!important;border-radius:7px!important}
+ #shell .ops-mobile-tiles{display:none!important}
+ #shell .ops-dashboard{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+ #shell .ops-topgrid,#shell .ops-middlegrid,#shell .ops-bottomgrid{display:contents!important}
+ #shell #incView{order:1}
+ #shell #opsOverview{order:2}
+ #shell #opsAiPanel{order:3}
+ #shell #opsUnitPanel{order:4}
+ #shell #opsMapPanel{order:5}
+ #shell #opsCameraPanel{order:6}
+ #shell #opsRadioPanel{order:7}
+ #shell #opsGroqPanel{order:8}
+ #shell #opsActionsPanel{order:9}
+ #shell .ops-panel{width:100%;margin:0!important;border-radius:11px!important}
+ #shell #incView{border-top:3px solid #c62835!important}
+ #shell #incView .ops-panel-head{background:#fff!important;color:#172638!important;border-bottom:1px solid #e8edf2!important;border-radius:0!important;padding:2px 0 10px!important}
+ #shell #incView .ops-panel-head b{color:#172638!important;font-size:13px!important}
+ #shell #incView .ops-panel-head .ops-heading-icon{background:#fff0f1!important;color:#c62835!important}
+ #shell #opsOverview .ops-panel-head,
+ #shell #opsUnitPanel .ops-panel-head,
+ #shell #opsActionsPanel .ops-panel-head,
+ #shell #opsGroqPanel .ops-panel-head,
+ #shell #opsRadioPanel .ops-panel-head{background:#fff!important;color:#172638!important;border-bottom:1px solid #e8edf2!important;border-radius:0!important;padding:2px 0 10px!important}
+ #shell #opsOverview .ops-panel-head b,
+ #shell #opsUnitPanel .ops-panel-head b,
+ #shell #opsActionsPanel .ops-panel-head b,
+ #shell #opsGroqPanel .ops-panel-head b,
+ #shell #opsRadioPanel .ops-panel-head b{color:#172638!important}
+ #shell .ops-panel .ops-panel-head{min-height:0!important}
+ #shell .ops-stat{background:#f7f9fb!important}
+ #shell #opsCameraPanel .ops-panel-head,
+ #shell #opsAiPanel .ops-panel-head,
+ #shell #opsMapPanel .ops-panel-head{background:#1e2e4f!important;color:#fff!important}
+ #shell #opsCameraPanel .ops-panel-head b,
+ #shell #opsAiPanel .ops-panel-head b,
+ #shell #opsMapPanel .ops-panel-head b{color:#fff!important}
+ #shell .ops-panel-head .ops-heading-icon{width:25px!important;height:25px!important}
+ #shell .ops-panel-head b{font-size:12px!important}
+ #shell nav.bnav{height:calc(62px + var(--sab))!important}
+ #shell nav.bnav button{font-size:10px!important}
+ #shell main.view{padding:10px 12px calc(var(--navH) + var(--sab) + 20px)!important}
+}
+@media(max-width:420px){
+ #shell #persistentLoc{grid-template-columns:minmax(0,1fr) auto auto!important;margin:0 10px 10px!important}
+ #shell #persistentLoc #plMM{font-size:15px!important}
+ #shell .ops-panel{padding:11px!important}
+}
+</style>
+
 </body>
 </html>
