@@ -1623,6 +1623,7 @@ input::placeholder{color:#7794ad!important}
   const make=(tag,cls,html)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(html!==undefined)n.innerHTML=html;return n;};
   const shell=$("shell"),side=shell&&shell.querySelector("aside.side"),app=side&&side.nextElementSibling,main=$("main");
   if(!shell||!side||!app||!main||$("imapFourScreenReady"))return;
+  shell.classList.add("imap-four-screen");
   const mark=document.createElement("meta");mark.id="imapFourScreenReady";mark.content="v1";document.head.append(mark);
 
   // Four primary destinations only.
