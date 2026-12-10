@@ -1729,7 +1729,7 @@ input::placeholder{color:#7794ad!important}
       });
       const mo=new MutationObserver(()=>{
         const img=$("cameraPreviewImage");
-        if(img&&!img.src){
+        if(img&&!img.getAttribute("src")){
           const first=list.querySelector("button[data-img]");if(first)update(first);
         }
         const count=$("camsCount");if(count)$("cameraDirectoryCount").textContent=count.textContent||"Available cameras";
@@ -1771,5 +1771,14 @@ input::placeholder{color:#7794ad!important}
 })();
 </script>
 
+
+<style id="imap-four-screen-final-fit">
+#board.map-expanded{display:none!important}
+.cad-table-head{display:grid!important;grid-template-columns:minmax(110px,.75fr) minmax(130px,1fr) minmax(170px,1.25fr) minmax(120px,1fr)!important;gap:10px!important;padding:10px 20px!important;border-bottom:1px solid #315371!important;background:#0c2945!important;color:#8eabc3!important;font-size:8px!important;font-weight:900!important;letter-spacing:.09em!important;text-transform:uppercase!important}
+#opsOverviewStats .ops-stat{position:relative!important;overflow:hidden!important}
+#opsOverviewStats .ops-stat:after{position:absolute!important;right:-10px!important;bottom:-20px!important;width:80px!important;height:80px!important;border:1px solid #ffffff16!important;border-radius:50%!important;content:""!important}
+#camsList .cadempty,#cadList .cadempty{margin:12px!important;padding:20px!important;border:1px dashed #315575!important;border-radius:8px!important;background:#091e33!important;color:#a8bfd2!important}
+@media(max-width:899px){.cad-table-head{display:none!important}}
+</style>
 </body>
 </html>
