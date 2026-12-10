@@ -628,9 +628,15 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     cadTab = name;
     for (const [k, [id]] of Object.entries(SCREENS)) $(id).hidden = k !== name;
     if (name === "home" || name === "map") {
-      $("board").hidden = false;
-      $("mapPage").hidden = false;
-      $("board").classList.toggle("map-expanded", name === "map");
+      if ($("shell").classList.contains("imap-four-screen")) {
+        $("board").hidden = name !== "home";
+        $("mapPage").hidden = name !== "map";
+        $("board").classList.remove("map-expanded");
+      } else {
+        $("board").hidden = false;
+        $("mapPage").hidden = false;
+        $("board").classList.toggle("map-expanded", name === "map");
+      }
     } else $("board").classList.remove("map-expanded");
     document.querySelectorAll("nav.bnav [data-go], aside.side [data-go]").forEach(b => { if (b.dataset.go === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("topTitle").textContent = SCREENS[name][1];
