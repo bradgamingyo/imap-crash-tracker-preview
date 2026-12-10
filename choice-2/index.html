@@ -813,7 +813,18 @@ details.cad>summary::-webkit-details-marker{display:none}
   if(oldDash) oldDash.replaceWith(grid);
   else board.append(grid);
   board.insertBefore(heading,board.firstChild);
-  if(sign){sign.classList.add("shift-condition");board.insertBefore(sign,grid);}
+  if(sign){
+    sign.classList.add("shift-condition");
+    const statusTitle=$("rlabel"),state=sign.querySelector(".state"),dot=state?.querySelector(".dot"),meta=$("heroMeta");
+    const mark=el("div","condition-mark"),copy=el("div","condition-copy"),label=el("span","condition-label","ROUTE STATUS");
+    if(dot)mark.append(dot);
+    if(statusTitle)copy.append(statusTitle);
+    if(state)copy.append(state);
+    if(meta)copy.append(meta);
+    sign.innerHTML="";sign.append(mark,copy,label);
+    board.insertBefore(sign,grid);
+  }
+  inc?.querySelector(".ops-subline")?.remove();
 
   const inc=$("incView"), incHead=inc?.querySelector(".ops-panel-head"), incCount=$("opsIncidentCount");
   if(incHead){
@@ -852,6 +863,17 @@ details.cad>summary::-webkit-details-marker{display:none}
   $("opsRadioPanel")?.classList.add("radio-card");
   $("opsGroqPanel")?.classList.add("interpretation-card");
   $("opsActionsPanel")?.classList.add("actions-card");
+  const actionWrap=$("opsActionsPanel")?.querySelector(".ops-actions");
+  if(actionWrap){
+    actionWrap.classList.add("action-list");
+    actionWrap.querySelectorAll("button[data-go]").forEach((b,i)=>{
+      const label=b.textContent.trim();
+      const ico=["i-cad","i-map","i-cam","i-user"][i]||"i-chevron-right";
+      b.innerHTML='<svg class="i"><use href="#'+ico+'"/></svg><span>'+label+'</span><svg class="i action-chevron"><use href="#i-chev"/></svg>';
+    });
+    const create=$("createBtn");
+    if(create){create.innerHTML='<svg class="i"><use href="#i-plus"/></svg><span>Create incident alert</span>';actionWrap.append($("opsCreateWrap"));}
+  }
   $("mine")?.classList.add("incident-list");
   $("opsHomeCameras")?.classList.add("home-camera-list");
   $("opsAiStatus")?.classList.add("ai-service-list");
