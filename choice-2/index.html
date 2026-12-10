@@ -1264,5 +1264,77 @@ details.cad>summary::-webkit-details-marker{display:none}
 <div id="toast" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navH) + var(--sab) + 14px);z-index:90;max-width:min(92vw,440px);background:var(--panel3);border:1px solid var(--line2);color:var(--ink);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:var(--sh)"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
 <script type="module" src="app.js?v=field-companion-choice2"></script>
+
+<style id="ncdot-cascade-and-mobile-fix">
+/* Last-loaded corrections: body-level legacy styles must not override the redesign. */
+#shell .ops-panel .ops-panel-head,
+#shell .ops-panel-head{
+ background:#1e2e4f!important;
+ background-image:none!important;
+ color:#fff!important;
+ border:0!important;
+ border-radius:8px!important;
+ padding:11px 13px!important;
+ margin:0 0 13px!important;
+ min-height:44px;
+ box-shadow:none!important;
+}
+#shell .ops-panel .ops-panel-head b,
+#shell .ops-panel-head b,
+#shell .ops-panel-head small,
+#shell .ops-panel-head .ops-wave{color:#fff!important}
+#shell .ops-panel .ops-heading-icon,
+#shell .ops-heading-icon{
+ background:#fff!important;color:#1e2e4f!important;
+ border:1px solid #d8e0e8!important;border-radius:8px!important;
+}
+#shell .ops-panel .ops-alert-icon{background:#fff0f1!important;color:#c62835!important;border-color:#efc3c7!important}
+#shell .ops-live-pill{background:#e8f5ee!important;color:#176344!important;border:1px solid #b8dcc8!important}
+#shell .ops-count-pill{background:#f4f6f8!important;color:#52677d!important;border:1px solid #d8e0e8!important}
+#shell .ops-panel-head .ops-open-map{color:#fff!important;border-color:#ffffff55!important}
+#shell .ops-panel-head .ops-open-map:hover{background:#ffffff18!important}
+#shell .ops-mobile-tiles button svg,
+#shell .ops-actions button span{color:#29496d!important;stroke:#29496d!important}
+#shell .ops-mobile-tiles button{box-shadow:0 1px 3px #1426400a}
+#shell .ops-mobile-tiles button:active{background:#eaf0f6!important}
+#shell #myLoc.myloc.mytop{
+ display:flex;align-items:center;gap:12px;
+ min-height:0!important;height:auto!important;
+ margin:0 0 12px!important;padding:10px 12px!important;
+ background:#fff!important;border:1px solid #d8e0e8!important;
+ border-left:4px solid #d6a044!important;border-radius:10px!important;
+ box-shadow:0 2px 8px #1426400a!important;
+}
+#shell #myLoc #locBtn{
+ width:auto!important;min-height:38px!important;flex:1;
+ justify-content:center;padding:0 12px!important;
+ background:#1e2e4f!important;color:#fff!important;
+ border:1px solid #1e2e4f!important;border-radius:8px!important;
+}
+#shell #myLoc #locOut{flex:1;min-width:0}
+#shell #myLoc .locmm{align-items:center;gap:6px}
+#shell #myLoc .locmm b{font-size:20px!important;color:#1e2e4f!important}
+#shell #myLoc .locsub{font-size:11px!important;color:#687b8e!important}
+#shell #myLoc .locoff{margin:3px 0 0!important;min-height:28px!important}
+#shell .ops-panel{overflow:hidden}
+#shell .ops-panel-head{flex-wrap:nowrap}
+#shell .ops-panel-head b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:899px){
+ #shell #myLoc.myloc.mytop{margin-bottom:10px!important;padding:9px 10px!important;min-height:56px!important}
+ #shell #myLoc #locBtn{min-height:38px!important;font-size:12px!important}
+ #shell #myLoc .locmm b{font-size:18px!important}
+ #shell .ops-panel .ops-panel-head{min-height:42px;padding:9px 10px!important;margin-bottom:10px!important}
+ #shell .ops-panel-head .ops-heading-icon{width:26px;height:26px;flex:none}
+ #shell .ops-panel-head b{font-size:11px!important;letter-spacing:0!important}
+ #shell .ops-panel-head small{font-size:10px!important}
+ #shell .ops-panel{padding:11px!important}
+ #shell .ops-mobile-tiles button{min-height:56px!important}
+}
+@media(max-width:420px){
+ #shell .ops-panel-head b{font-size:10px!important}
+ #shell .ops-panel-head .ops-live-pill{font-size:8px!important;padding:2px 5px!important}
+}
+</style>
+
 </body>
 </html>
