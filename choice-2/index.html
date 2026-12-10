@@ -1347,7 +1347,7 @@ details.cad>summary::-webkit-details-marker{display:none}
     const teaser=el("div","map-teaser",'<div class="map-teaser-art"><span class="map-road road-a"></span><span class="map-road road-b"></span><span class="map-pin pin-red"></span><span class="map-pin pin-blue"></span><span class="map-pin pin-gold"></span><span class="map-grid-label">TRIAD REGION</span></div><div class="map-teaser-caption"><b>See incidents, calls and traffic cameras</b><span>Open the map for live geographic context.</span><button type="button" class="text-action" data-go="map">Open full map ↗</button></div>');
     const hcount=h?.querySelector(".ops-open-map");
     if(h){h.innerHTML="";h.append(el("div","card-heading-copy",'<span class="eyebrow">GEOGRAPHIC VIEW</span><h3>Route activity map</h3>'));h.append(el("button","text-action",'Open full map <svg class="i"><use href="#i-chev"/></svg>'));h.lastElementChild.dataset.go="map";}
-    const mapPage=$("mapPage"); if(mapPage)mapPanel.insertBefore(teaser,mapPage);
+    teaser.id="mapTeaser"; const mapPage=$("mapPage"); if(mapPage)mapPanel.insertBefore(teaser,mapPage);
     mapPanel.classList.add("map-card");
   }
   $("opsOverview")?.classList.add("metrics-card");
@@ -1366,8 +1366,8 @@ details.cad>summary::-webkit-details-marker{display:none}
   if(cad){
     cad.classList.add("field-screen","cad-screen");
     const oldHead=cad.querySelector(".cadhead");
-    const ch=el("div","page-heading",'<div><span class="eyebrow">CALL MANAGEMENT</span><h2>CAD &amp; incidents</h2><p>Review active calls, assignments, radio updates and incident history.</p></div><div class="heading-context"><span class="context-dot"></span><span id="ncdotCadLabel"></span></div>');
-    if(oldHead){const z=$("cadZones");$("ncdotCadLabel").replaceWith(z);z.className="cad-zone-label";oldHead.remove();}
+    const ch=el("div","page-heading",'<div><span class="eyebrow">CALL MANAGEMENT</span><h2>CAD &amp; incidents</h2><p>Review active calls, assignments, radio updates and incident history.</p></div><div class="heading-context"><span class="context-dot"></span><span id="ncdotCadLabel"></span><small id="cadDay"></small><small id="cadUpd"></small></div>');
+    if(oldHead){const z=$("cadZones"),day=$("cadDay"),upd=$("cadUpd");$("ncdotCadLabel").replaceWith(z);z.className="cad-zone-label";ch.querySelector(".heading-context").append(day,upd);oldHead.remove();}
     cad.insertBefore(ch,cad.firstChild);
     const dash=$("cadDash");if(dash){const wrap=el("div","cad-summary");dash.parentNode.insertBefore(wrap,dash);wrap.append(dash);}
     const radio=$("cadRadio");if(radio){const wrap=el("div","cad-radio-band");radio.parentNode.insertBefore(wrap,radio);wrap.append(radio);}
