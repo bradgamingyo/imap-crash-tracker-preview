@@ -824,9 +824,9 @@ details.cad>summary::-webkit-details-marker{display:none}
     sign.innerHTML="";sign.append(mark,copy,label);
     board.insertBefore(sign,grid);
   }
+  const inc=$("incView"), incHead=inc?.querySelector(".ops-panel-head"), incCount=$("opsIncidentCount");
   inc?.querySelector(".ops-subline")?.remove();
 
-  const inc=$("incView"), incHead=inc?.querySelector(".ops-panel-head"), incCount=$("opsIncidentCount");
   if(incHead){
     incHead.innerHTML="";
     const title=el("div","card-heading-copy",'<span class="eyebrow red-eyebrow">PRIORITY FEED</span><h3>Active incidents</h3><p>Incidents and hazards affecting your selected routes.</p>');
