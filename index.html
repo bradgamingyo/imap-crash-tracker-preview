@@ -162,6 +162,158 @@ nav.bnav button[aria-current=page]::before{height:3px;left:25%;right:25%;box-sha
  .panel{padding:14px}
 }
 </style>
+
+<style id="imap-operations-center-v3">
+:root{
+ --bg:#07111f!important;--bg2:#0b192b!important;--panel:#101f33!important;
+ --panel2:#142740!important;--panel3:#1b3452!important;--line:#243c58!important;
+ --line2:#355372!important;--ink:#f2f7ff!important;--ink2:#c1d2e6!important;
+ --mute:#8198b4!important;--blue:#1688f8!important;--blueInk:#69b8ff!important;
+ --green:#22c987!important;--greenBg:#103a32!important;--greenInk:#6ee7b7!important;
+ --red:#fb6572!important;--orange:#f5ad4e!important;--r:17px!important;
+}
+body{background:#050d18!important;color:var(--ink)!important}
+#shell{background:transparent!important}
+#shell>div{min-width:0!important}
+.top{background:rgba(7,17,31,.94)!important;border-bottom:1px solid #1c3551!important;backdrop-filter:blur(18px)!important}
+.top h1{font-size:18px!important;font-weight:850!important;letter-spacing:.02em!important}
+.tlogo{border-radius:10px!important}
+.unitchip{background:#102944!important;border:1px solid #2a4b6d!important;border-radius:12px!important;color:#8dccff!important;font-weight:800!important}
+#persistentLoc{background:linear-gradient(105deg,#0d2743,#0b1a2d 72%)!important;border:1px solid #28517a!important;border-radius:15px!important;margin:10px 14px 0!important;padding:11px 13px!important;box-shadow:0 10px 30px #0005!important;gap:12px!important}
+#plRoad{color:#d7eaff!important;letter-spacing:.04em!important;text-transform:uppercase!important}
+#plMM{color:#69b8ff!important;font-size:23px!important;line-height:1.1!important}
+#plStatus{background:#103d34!important;color:#74e9bd!important;border:1px solid #226c5b!important;border-radius:999px!important;font-weight:850!important}
+#plEnable,#plMap{border-radius:10px!important;background:#174b7c!important;color:#fff!important;border:1px solid #367bb6!important;font-weight:750!important}
+main.view{padding:16px 14px calc(var(--navH) + 24px)!important;max-width:1500px!important;margin:0 auto!important}
+.scr{min-width:0!important}
+.sec{display:flex!important;align-items:center!important;justify-content:space-between!important;color:#dcecff!important;font-size:15px!important;font-weight:850!important;letter-spacing:.015em!important;margin:20px 2px 10px!important}
+.sec small{font-size:11px!important;color:#8ba5c2!important;font-weight:650!important}
+.panel,.card,.cadi,.plist,.czone,.ccam{background:linear-gradient(145deg,#12243a,#0d1b2d)!important;border:1px solid #29435f!important;border-radius:17px!important;box-shadow:0 8px 22px #0003!important}
+#sign.hero{position:relative!important;overflow:hidden!important;padding:20px!important;border-radius:19px!important;border:1px solid #24598a!important;background:radial-gradient(ellipse at 95% 0%,#174d7c 0,transparent 48%),linear-gradient(125deg,#102b49,#0c1b30 75%)!important;box-shadow:0 14px 32px #0004!important;min-height:142px!important}
+#sign.hero:after{content:"";position:absolute;right:-34px;bottom:-78px;width:190px;height:190px;border:1px solid #3b8bd055;border-radius:50%;box-shadow:0 0 0 20px #3b8bd018,0 0 0 42px #3b8bd010;pointer-events:none}
+#sign .tag{color:#8bcaff!important;font-size:10px!important;font-weight:900!important;letter-spacing:.13em!important;text-transform:uppercase!important}
+#sign h2{font-size:clamp(22px,4vw,30px)!important;line-height:1.12!important;font-weight:900!important;margin:8px 0!important;color:#fff!important}
+#sign .state{display:inline-flex!important;padding:7px 11px!important;border-radius:999px!important;background:#103c34!important;color:#7de9bd!important;border:1px solid #236e5a!important;font-size:12px!important;font-weight:800!important}
+#sign .hmeta{color:#a9c4df!important;font-size:12px!important;margin-top:10px!important}
+#incView{margin-top:18px!important}
+#mine,#maybe{display:grid!important;gap:10px!important}
+#mine>.card,#maybe>.card{padding:14px!important;border-left:3px solid #258df0!important}
+.grid2.grid3{display:grid!important;grid-template-columns:1fr!important;gap:12px!important;margin-top:16px!important}
+.grid2.grid3>.panel{padding:15px!important;min-width:0!important}
+.panel .ptitle{color:#e6f2ff!important;font-size:14px!important;font-weight:850!important}
+.op .av{background:linear-gradient(145deg,#1879cf,#17416b)!important;color:#fff!important;border:1px solid #4b9be0!important;border-radius:14px!important;font-weight:900!important}
+.kv{border-top:1px solid #29435f!important;margin-top:12px!important;padding-top:10px!important}
+.kv span:nth-child(odd){color:#8ea8c4!important}
+.kv span:nth-child(even){color:#e1efff!important;font-weight:800!important}
+#homeRadio,.rstat,.lasttx{background:#0a192a!important;border:1px solid #29435f!important;border-radius:12px!important;color:#d8e9fb!important}
+#homeLast{color:#c9dcf1!important}
+#elseWrap{margin-top:14px!important}
+#cadPage .cadhead{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;color:#9fc4e8!important;font-size:12px!important;font-weight:750!important;margin:2px 2px 12px!important}
+#cadDash{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:12px!important}
+#cadDash>*{background:linear-gradient(145deg,#132b45,#0d1d31)!important;border:1px solid #2b4a69!important;border-radius:14px!important;padding:12px!important}
+#cadRadio{background:#0b1c2f!important;border:1px solid #29435f!important;border-radius:14px!important;padding:12px!important;margin-bottom:12px!important}
+.csearch{display:flex!important;gap:8px!important;margin:12px 0!important}
+.csearch .sw{flex:1!important;min-width:0!important}
+.csearch input,#cadDays,#camsQ{min-height:46px!important;background:#0b1b2d!important;color:#edf6ff!important;border:1px solid #2c4967!important;border-radius:12px!important}
+.ctabs{display:flex!important;gap:7px!important;overflow-x:auto!important;padding:3px 1px 10px!important;scrollbar-width:none!important}
+.ctabs button{white-space:nowrap!important;border:1px solid #2b4968!important;border-radius:999px!important;background:#102239!important;color:#a9c1dc!important;padding:9px 13px!important;font-size:12px!important;font-weight:800!important}
+.ctabs button.on{background:#1769ae!important;border-color:#3b9bea!important;color:#fff!important;box-shadow:0 4px 14px #0878d633!important}
+#cadList{display:grid!important;gap:10px!important}
+#cadList>.cadi,#cadList>.card{padding:14px!important}
+.cadfoot{color:#7f99b5!important;font-size:11px!important;line-height:1.5!important}
+#mapPage{border-radius:16px!important;overflow:hidden!important;border:1px solid #28445f!important;background:#091727!important}
+#mapBox{border-radius:15px!important}
+.mapctl{gap:7px!important}
+.mapctl button{background:#0d2138!important;border:1px solid #345576!important;color:#e4f2ff!important;border-radius:11px!important;padding:9px 11px!important;font-weight:750!important;box-shadow:0 4px 12px #0005!important}
+.mapnote{background:#0b1c2e!important;color:#c3d8ed!important;border:1px solid #29435f!important;border-radius:12px!important}
+.camtools{display:grid!important;grid-template-columns:1fr!important;gap:9px!important;margin-bottom:14px!important}
+.camtools .sw{width:100%!important}
+#camsBy{width:100%!important;display:flex!important;background:#0b1b2d!important;border:1px solid #29435f!important;border-radius:12px!important;padding:4px!important}
+#camsBy button{flex:1!important;border-radius:9px!important;color:#a9c1dc!important}
+#camsBy button[aria-pressed=true]{background:#1769ae!important;color:#fff!important}
+#camsList{display:grid!important;gap:12px!important}
+.czone{margin:0!important}
+.czone>summary{padding:15px!important}
+.cgrid{padding:0 10px 10px!important;gap:9px!important}
+.ccam{overflow:hidden!important}
+#profilePage>.panel{padding:18px!important;background:radial-gradient(ellipse at 100% 0%,#194a73,#10243a 65%)!important;border-color:#2c5a80!important}
+#profilePage .pgroup{color:#80bff4!important;font-size:11px!important;font-weight:900!important;letter-spacing:.13em!important;text-transform:uppercase!important;margin:20px 3px 9px!important}
+.plist{overflow:hidden!important}
+.plist>.prow{padding:15px!important;border-color:#253e59!important}
+.plist .pt b{color:#e8f3ff!important}
+.plist .pt small{color:#91a9c3!important;line-height:1.45!important}
+.pbtns{padding:12px!important}
+.btn,.btn.pri{border-radius:11px!important;font-weight:800!important}
+#signin{background:radial-gradient(ellipse at 50% -10%,#17436b 0,transparent 55%),#06111f!important}
+#signin .sbox{max-width:460px!important}
+#signin .sbrand{padding:26px 16px 20px!important}
+#signin .sbrand img{width:64px!important;height:64px!important;border-radius:18px!important;box-shadow:0 8px 24px #0005!important}
+#signin .sbrand h1{font-size:25px!important;font-weight:900!important;letter-spacing:-.03em!important}
+#signin .sbrand p{color:#8faecc!important}
+#signin .scard{background:linear-gradient(145deg,#12263e,#0b1a2c)!important;border:1px solid #2b4968!important;border-radius:21px!important;padding:20px!important;box-shadow:0 18px 44px #0006!important}
+#signin .scard label{color:#b7cde4!important;font-weight:750!important}
+#signin .field,#signin select{background:#08182a!important;border:1px solid #345474!important;color:#fff!important;border-radius:12px!important;min-height:49px!important}
+#signin #goBtn{min-height:52px!important;border-radius:13px!important;background:linear-gradient(100deg,#0879dc,#2498ff)!important;box-shadow:0 8px 22px #0878d644!important;font-size:15px!important;font-weight:900!important}
+nav.bnav{background:rgba(6,16,29,.97)!important;border-top:1px solid #29435f!important;backdrop-filter:blur(18px)!important;box-shadow:0 -8px 24px #0005!important}
+nav.bnav button{color:#7892af!important;font-size:10px!important;font-weight:750!important;gap:4px!important}
+nav.bnav button svg{width:21px!important;height:21px!important}
+nav.bnav button.active,nav.bnav button[aria-current=page]{color:#66b8ff!important}
+.side{background:#081728!important;border-right:1px solid #223d59!important}
+.side .sb{padding:20px 17px!important;border-bottom:1px solid #203a55!important}
+.side button{margin:4px 10px!important;width:calc(100% - 20px)!important;border-radius:11px!important;color:#a7bfd8!important;font-weight:750!important}
+.side button.active,.side button[aria-current=page]{background:#12385d!important;color:#77c3ff!important}
+@media(max-width:899px){
+ #shell{display:block!important;min-height:100dvh!important}
+ #shell>.side{display:none!important}
+ #shell>div{min-height:100dvh!important;padding-bottom:calc(var(--navH) + var(--sab))!important}
+ .top{height:58px!important;padding:0 14px!important;position:sticky!important;top:0!important;z-index:35!important}
+ .top h1{font-size:17px!important}
+ #persistentLoc{position:sticky!important;top:58px!important;z-index:30!important;margin:8px 10px 0!important;padding:9px 10px!important;min-height:72px!important}
+ #plRoad{font-size:10px!important}
+ #plMM{font-size:20px!important}
+ #plSub{font-size:10px!important;line-height:1.2!important}
+ #plStatus{font-size:9px!important;padding:4px 6px!important}
+ #plEnable,#plMap{padding:0 8px!important;font-size:10px!important;min-height:31px!important}
+ main.view{padding:13px 12px calc(88px + var(--sab))!important}
+ #sign.hero{padding:18px!important}
+ .grid2.grid3{grid-template-columns:1fr!important}
+ nav.bnav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:60!important;height:calc(66px + var(--sab))!important;padding:7px 5px calc(7px + var(--sab))!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important}
+ nav.bnav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;border:0!important;background:transparent!important;border-radius:10px!important;padding:4px 1px!important;min-width:0!important}
+ nav.bnav button.active,nav.bnav button[aria-current=page]{background:#102b47!important;color:#72c2ff!important}
+ nav.bnav button svg{display:block!important}
+ #mapPage{margin:-13px -12px 0!important;border-radius:0!important;border-left:0!important;border-right:0!important}
+ #mapBox{height:calc(100dvh - 58px - 74px - 66px - var(--sab))!important;min-height:420px!important}
+ .mapctl{top:8px!important;left:8px!important;right:8px!important}
+ .mapctl button{font-size:11px!important;padding:8px 9px!important}
+ #profilePage>.panel{margin-bottom:15px!important}
+}
+@media(min-width:900px){
+ #shell{display:grid!important;grid-template-columns:232px minmax(0,1fr)!important;min-height:100vh!important}
+ #shell>.side{display:flex!important;position:sticky!important;top:0!important;height:100vh!important;width:232px!important;padding:0 0 18px!important;flex-direction:column!important}
+ #shell>div{min-width:0!important}
+ .top{height:68px!important;padding:0 28px!important}
+ #persistentLoc{margin:12px 28px 0!important;position:sticky!important;top:68px!important;z-index:28!important}
+ main.view{padding:22px 28px 34px!important}
+ nav.bnav{display:none!important}
+ #board{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(320px,.9fr)!important;gap:16px!important;align-items:start!important}
+ #sign{grid-column:1/-1!important}
+ #incView{grid-column:1/-1!important}
+ .grid2.grid3{grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+ #cadDash{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #cadList{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .camtools{grid-template-columns:minmax(300px,1fr) auto!important;align-items:center!important}
+ #camsList{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #mapPage{margin:-22px -28px 0!important}
+ #mapBox{height:calc(100vh - 68px - 90px)!important}
+}
+@media(min-width:1250px){
+ #board{grid-template-columns:minmax(0,1.55fr) minmax(360px,.85fr)!important}
+ #incView{grid-column:1!important;grid-row:2!important}
+ .grid2.grid3{grid-column:2!important;grid-row:2/span 2!important;grid-template-columns:1fr!important}
+ #elseWrap{grid-column:1!important}
+ #camsList{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
