@@ -198,6 +198,11 @@ nav.bnav button[aria-current=page]::before{content:"";position:absolute;top:0;le
   .top .tlogo{display:none}
   main.view{padding:22px 28px 40px}
 }
+
+#persistentLoc{position:sticky;top:calc(var(--topH) + var(--sat));z-index:28;display:flex;align-items:center;gap:10px;padding:9px 14px;background:rgba(17,23,34,.97);border-bottom:1px solid var(--line2);box-shadow:0 5px 18px rgba(0,0,0,.2)}
+#persistentLoc button{min-height:36px;padding:0 10px;font-size:12px;white-space:nowrap}
+#myLoc{display:none!important}
+@media(min-width:900px){#persistentLoc{top:var(--sat);padding:8px 28px}}
 </style>
 <div id="shell" hidden>
   <aside class="side" aria-label="Main navigation">
@@ -217,6 +222,16 @@ nav.bnav button[aria-current=page]::before{content:"";position:absolute;top:0;le
       <button type="button" id="who" class="unitchip" data-go="profile"><svg class="i" style="width:16px;height:16px"><use href="#i-truck"/></svg><span id="whoUnit">—</span></button>
     </header>
     <div id="netBar" hidden><svg class="i" style="width:16px;height:16px"><use href="#i-off"/></svg><span id="netText">Offline</span></div>
+    <section id="persistentLoc" aria-label="Current highway location">
+      <div style="flex:1;min-width:0">
+        <div id="plRoad" style="font-size:13px;font-weight:800">Location not started</div>
+        <div id="plMM" style="font-size:20px;font-weight:800;color:var(--blueInk)">—</div>
+        <div id="plSub" style="font-size:11px;color:var(--mute)">Enable GPS to show your highway and mile marker.</div>
+      </div>
+      <span id="plStatus" style="font-size:10px;font-weight:800;color:var(--mute)">GPS OFF</span>
+      <button type="button" id="plEnable" class="btn ghost">Enable GPS</button>
+      <button type="button" id="plMap" class="btn">Map</button>
+    </section>
     <p id="demo" hidden></p>
     <main class="view" id="main">
 
