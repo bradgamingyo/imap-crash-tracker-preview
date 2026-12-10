@@ -1744,7 +1744,8 @@ input::placeholder{color:#7794ad!important}
 
   // Put Leaflet on its own fourth page with a permanent layer and legend panel.
   if(mapPage){
-    heading(mapPage,"i-map","Map — Live Operations","Live incident, call and camera locations across your selected routes.");
+    const mapHeading=make("div","page-heading",'<div><span class="page-icon"><svg class="i"><use href="#i-map"/></svg></span><div><span class="eyebrow">NCDOT · INCIDENT MANAGEMENT ASSISTANCE PROGRAM</span><h2>Map — Live Operations</h2><p>Live incident, call and camera locations across your selected routes.</p></div></div><div class="heading-context"><span class="context-dot"></span><span>TRIAD REGION · LIVE MAP</span></div>');
+    mapPage.insertBefore(mapHeading,mapPage.firstChild);
     const controls=mapPage.querySelector(".mapctl"),box=$("mapBox"),note=$("mapNote");
     const layout=make("div","map-layout"),canvas=make("section","map-canvas-pane"),sidebar=make("aside","map-sidebar");
     const layers=make("section","map-side-card","<h3>Map Layers</h3>");
