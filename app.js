@@ -1627,7 +1627,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
   function locShow(on) { $("locBtn").hidden = on; $("locOut").hidden = !on; $("pfLoc").checked = on; }
   function syncPersistentLocation() {
     $("plRoad").textContent = $("locRoad").textContent || "Finding your location…";
-    const mm = $("locMM").textContent;
+    const mm = $("locMM").textContent.trim().replace(/^MM\s*/i, "");
     $("plMM").textContent = mm ? "MM " + mm : "Mile marker pending";
     $("plSub").textContent = $("locSub").textContent || "Highway position updates as GPS improves.";
     const enabled = store.get(LOC_KEY) === "on";
