@@ -475,6 +475,16 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     if (!b) return;
     const url = safeUrl(b.dataset.img);
     if (!url) return;
+    // Move the viewer above Leaflet popup stacking layers.
+    e.preventDefault();
+    e.stopPropagation();
+    const viewer = $("vid");
+    if (viewer.parentElement !== document.body) document.body.appendChild(viewer);
+    viewer.style.position = "fixed";
+    viewer.style.inset = "0";
+    viewer.style.zIndex = "2147483000";
+    viewer.style.display = "flex";
+    viewer.style.pointerEvents = "auto";
     $("vidName").textContent = b.dataset.name || "NCDOT camera";
     $("vidCode").textContent = b.dataset.name || "this camera";
     const dn = dnLink(b.dataset.name);
@@ -485,6 +495,14 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     clearInterval(vidTimer);
     vidTimer = setInterval(() => { img.src = bust(url); }, 5000);
     $("vid").hidden = false;
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !$("vid").hidden) {
+      clearInterval(vidTimer);
+      stopLive();
+      $("vid").hidden = true;
+      $("vidImg").removeAttribute("src");
+    }
   });
   let liveUrl = "", hls = null;
   document.addEventListener("click", e => {
