@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>IMAP Crash Tracker</title>
+<title>IMAP Operations Center</title>
 <meta name="description" content="Live incident alerts, CAD and cameras for Incident Clear IMAP operators.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,6 +79,88 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 input.field,select.field,textarea.field{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);color:var(--ink);font-size:16px}
 input.field:focus,select.field:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--blueBg)}
 label.lbl{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:16px 2px 8px}
+</style>
+<style id="imap-operations-redesign">
+/* IMAP Operations Center — full visual redesign. Presentation only; existing IDs and app behavior remain intact. */
+:root{
+ --bg:#080e19;--bg2:#0d1726;--panel:#111e30;--panel2:#17263b;--panel3:#20334d;
+ --line:#243750;--line2:#314965;--ink:#f1f6fc;--ink2:#c5d3e3;--mute:#91a4ba;--faint:#627991;
+ --blue:#2785f5;--blue2:#176bd2;--blueInk:#9bcaff;--blueBg:rgba(39,133,245,.15);
+ --green:#20c987;--greenInk:#80edbd;--greenBg:rgba(32,201,135,.13);
+ --r:16px;--r2:12px;--sh:0 14px 38px rgba(0,0,0,.28);
+}
+body{background:radial-gradient(ellipse at 70% -20%,rgba(31,102,176,.17),transparent 42%),var(--bg);letter-spacing:.005em}
+button,.btn{transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
+button:active,.btn:active{transform:scale(.985)}
+.panel,.scard,.hero{border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.13)}
+.panel{background:linear-gradient(145deg,rgba(24,40,61,.96),rgba(15,27,43,.98));border-color:#2a405a}
+.ptitle{font-size:11px;text-transform:uppercase;letter-spacing:.11em;color:#9eb3ca}
+.ptitle b{font-size:15px}
+.sec{margin-top:28px;font-size:16px;letter-spacing:-.01em}
+.sec:before{content:"";width:3px;height:17px;border-radius:4px;background:var(--blue);margin-right:2px}
+.hero{background:linear-gradient(120deg,rgba(20,153,110,.16),rgba(20,153,110,.035)),#102236;border-color:rgba(32,201,135,.32);padding:20px}
+.hero h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#a9bed3}
+.state{font-size:clamp(23px,4vw,32px);letter-spacing:-.035em}
+.btn{border-radius:11px;font-weight:700}
+.btn.pri{box-shadow:0 5px 16px rgba(39,133,245,.2)}
+.badge{font-size:11px;letter-spacing:.025em}
+input.field,select.field,textarea.field{background:#0b1625;border-color:#30465f;border-radius:11px}
+#signin{background:radial-gradient(ellipse at 50% 0%,rgba(39,133,245,.22),transparent 55%),linear-gradient(145deg,#080e19,#0d1b2c)}
+.sbrand{gap:12px;margin-bottom:26px}
+.sbrand img{width:96px;filter:drop-shadow(0 8px 24px rgba(39,133,245,.25))}
+.sbrand h1{font-size:clamp(27px,6vw,34px);letter-spacing:-.04em}
+.sbrand p{font-size:13px;letter-spacing:.07em;text-transform:uppercase}
+.scard{padding:24px;background:rgba(17,30,48,.94);border-color:#304761;box-shadow:0 24px 65px rgba(0,0,0,.35)}
+#goBtn{margin-top:12px;min-height:54px;font-size:16px}
+.top{background:rgba(8,14,25,.94);border-color:#263b54}
+.top h1{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.top .unitchip{background:#14243a;border-color:#304760}
+#persistentLoc{background:linear-gradient(100deg,#142943,#102035);border-bottom:1px solid #35516e;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#plRoad{color:#c4d6e9;letter-spacing:.04em;text-transform:uppercase;font-size:11px!important}
+#plMM{font-size:22px!important;line-height:1.1;margin:3px 0}
+#plStatus{padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.06);letter-spacing:.06em}
+#plEnable,#plMap{min-height:34px}
+#plMap{background:#245a91;border-color:#3478b9}
+#netBar{background:#42270f}
+main.view{max-width:1440px;padding-top:20px}
+nav.bnav{background:rgba(10,18,30,.97);border-color:#2b4058}
+nav.bnav button[aria-current=page]{color:#9bcaff}
+nav.bnav button[aria-current=page]::before{height:3px;left:25%;right:25%;box-shadow:0 0 12px #2785f5}
+.tile{border:1px solid #2b415b!important;background:linear-gradient(145deg,#172a42,#101d30)!important;border-radius:14px!important;min-height:94px!important;padding:14px!important}
+.tile b{font-size:27px!important;letter-spacing:-.04em}
+.tile span{font-size:11px!important;text-transform:uppercase;letter-spacing:.06em;color:#a6bad0!important}
+.av,.op{border-color:#30465f}
+.scr{animation:ops-enter .22s ease-out}
+@keyframes ops-enter{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
+/* Desktop command-center shell */
+@media(min-width:900px){
+ #shell{grid-template-columns:248px minmax(0,1fr)}
+ .side{padding:22px 14px;background:linear-gradient(180deg,#0e1a2b,#0a1422);border-color:#263b54}
+ .side .sb{padding:5px 10px 24px;margin-bottom:8px;border-bottom:1px solid #263b54}
+ .side .sb img{height:38px}
+ .side .sb b{font-size:16px;letter-spacing:-.02em}
+ .side button{min-height:48px;border-radius:11px;color:#a9bbcf;font-size:14px}
+ .side button[aria-current=page]{background:linear-gradient(90deg,rgba(39,133,245,.22),rgba(39,133,245,.07));box-shadow:inset 3px 0 #398ff2;color:#c1e0ff}
+ .side .sfoot2{border-top:1px solid #263b54;padding:14px 8px 4px}
+ #shell>div{min-width:0}
+ .top{height:68px;padding-left:28px;padding-right:28px}
+ #persistentLoc{margin:0;position:sticky}
+ main.view{padding:26px 32px 44px}
+ .grid2{gap:16px}
+ .grid3{gap:16px}
+ .panel{padding:19px}
+ .hero{padding:24px}
+}
+@media(max-width:520px){
+ #persistentLoc{gap:7px;padding:9px 10px}
+ #plRoad{font-size:10px!important}
+ #plMM{font-size:19px!important}
+ #plSub{font-size:10px!important;line-height:1.25}
+ #plStatus{font-size:9px!important;padding:4px 6px}
+ #plEnable,#plMap{padding:0 8px;font-size:11px;min-height:32px}
+ main.view{padding-left:12px;padding-right:12px}
+ .panel{padding:14px}
+}
 </style>
 </head>
 <body>
@@ -770,6 +852,6 @@ details.cad>summary::-webkit-details-marker{display:none}
 
 <div id="toast" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navH) + var(--sab) + 14px);z-index:90;max-width:min(92vw,440px);background:var(--panel3);border:1px solid var(--line2);color:var(--ink);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:var(--sh)"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
-<script type="module" src="app.js?v=redesign6"></script>
+<script type="module" src="app.js?v=operations-redesign1"></script>
 </body>
 </html>
