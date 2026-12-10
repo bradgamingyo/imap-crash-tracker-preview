@@ -897,13 +897,13 @@ details.cad>summary::-webkit-details-marker{display:none}
     const original=[...profile.children].filter(n=>n!==ph&&n.id!=="sign2");
     const identity=original.find(n=>n.querySelector("#pfAv"));
     const layout=el("div","profile-layout"); profile.insertBefore(layout, $("sign2"));
-    if(identity){identity.classList.add("profile-identity");layout.append(identity);}
+    if(identity){identity.classList.add("profile-identity","field-card");layout.append(identity);}
     let groups=original.filter(n=>n.classList?.contains("pgroup"));
     groups.forEach((g,i)=>{
       let list=g.nextElementSibling;
       while(list&&list!==$("sign2")&&!list.classList.contains("plist"))list=list.nextElementSibling;
       if(!list)return;
-      const section=el("section","profile-section");
+      const section=el("section","profile-section field-card");
       const title=g.textContent.trim();
       section.append(el("div","profile-section-title",'<span class="section-index">'+String(i+1).padStart(2,"0")+'</span><div><h3>'+title+'</h3><p>Personal operational settings and controls.</p></div>'));
       layout.append(section);section.append(g,list);
