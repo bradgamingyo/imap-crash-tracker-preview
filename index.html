@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>IMAP Operations Center</title>
+<title>NCDOT – IMAP | Dispatch Operations Center</title>
 <meta name="description" content="Live incident alerts, CAD and cameras for Incident Clear IMAP operators.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -163,157 +163,120 @@ nav.bnav button[aria-current=page]::before{height:3px;left:25%;right:25%;box-sha
 }
 </style>
 
-<style id="imap-operations-center-v3">
-:root{
- --bg:#07111f!important;--bg2:#0b192b!important;--panel:#101f33!important;
- --panel2:#142740!important;--panel3:#1b3452!important;--line:#243c58!important;
- --line2:#355372!important;--ink:#f2f7ff!important;--ink2:#c1d2e6!important;
- --mute:#8198b4!important;--blue:#1688f8!important;--blueInk:#69b8ff!important;
- --green:#22c987!important;--greenBg:#103a32!important;--greenInk:#6ee7b7!important;
- --red:#fb6572!important;--orange:#f5ad4e!important;--r:17px!important;
+<style id="imap-reference-rebuild-v4">
+:root{--ops-bg:#030b14;--ops-panel:#061625;--ops-card:#071b2d;--ops-edge:#087bb4;--ops-cyan:#00baff;--ops-ink:#edf8ff;--ops-muted:#88a9c1;--ops-green:#00e78b;--ops-red:#ff4d59;--ops-orange:#ff9a36}
+html,body{background:var(--ops-bg)!important;color:var(--ops-ink)!important}body{background:radial-gradient(ellipse at 50% -20%,#07345a 0,#030b14 56%)!important}
+#shell{display:grid!important;grid-template-columns:188px minmax(0,1fr)!important;gap:0!important;max-width:none!important;background:transparent!important}
+#shell>.side{position:sticky!important;top:0!important;height:100dvh!important;width:188px!important;display:flex!important;flex-direction:column!important;padding:0 9px 14px!important;background:linear-gradient(180deg,#051728,#03101c)!important;border-right:1px solid #0877a8!important;box-shadow:5px 0 24px #0005!important;z-index:42!important}
+.side .sb{display:flex!important;align-items:center!important;gap:8px!important;padding:19px 7px 17px!important;margin-bottom:10px!important;border-bottom:1px solid #07537b!important;color:#fff!important}
+.nc-mark{color:#71d7ff!important}.side .nc-mark{width:42px!important;height:30px!important;flex:none!important}
+.side .sb b{font-size:13px!important;letter-spacing:.025em!important;white-space:nowrap!important}.side .sb small{display:block!important;color:#7ca8c7!important;font-size:8px!important;line-height:1.2!important;margin-top:3px!important}
+.side .side-label{padding:8px 10px 5px!important;color:#4b88ad!important;font-size:9px!important;font-weight:900!important;letter-spacing:.14em!important}.side .side-label-bottom{margin-top:auto!important}
+.side>button{display:flex!important;align-items:center!important;gap:11px!important;min-height:44px!important;width:100%!important;margin:2px 0!important;padding:0 10px!important;text-align:left!important;background:transparent!important;border:1px solid transparent!important;border-radius:9px!important;color:#c5d8e8!important;font-size:11px!important;font-weight:650!important;white-space:nowrap!important}
+.side>button .i{width:17px!important;height:17px!important;color:#9ac5e1!important}.side>button[aria-current=page]{background:linear-gradient(90deg,#075080,#06304e)!important;border-color:#0879b5!important;color:#fff!important;box-shadow:inset 3px 0 #00c5ff,0 0 14px #0088cc22!important}.side>button[aria-current=page] .i{color:#6ce0ff!important}
+.side .sfoot2{margin:12px 4px 0!important;padding:11px 6px 0!important;border-top:1px solid #12334a!important;color:#587e9c!important;font-size:9px!important}
+#shell>div{min-width:0!important;background:transparent!important}
+.top{height:82px!important;position:sticky!important;top:0!important;z-index:35!important;display:flex!important;align-items:center!important;gap:18px!important;padding:0 24px!important;background:linear-gradient(90deg,#031322f5,#061a2bf5)!important;border-bottom:2px solid #04a7eb!important;box-shadow:0 4px 22px #0076b633!important;backdrop-filter:blur(16px)!important}
+.ops-menu-toggle{display:none!important}.ops-brand{display:flex!important;align-items:center!important;gap:10px!important;min-width:245px!important}
+.ops-brand .nc-mark{width:58px!important;height:38px!important;color:#9be8ff!important;filter:drop-shadow(0 0 5px #00baff88)!important}
+.ops-brand b{display:block!important;font-size:22px!important;line-height:1.05!important;font-weight:900!important;letter-spacing:.025em!important;white-space:nowrap!important}
+.ops-brand small{display:block!important;color:#a9c8dd!important;font-size:10px!important;margin-top:4px!important;white-space:nowrap!important}
+.ops-top-title{flex:1!important;text-align:center!important;min-width:0!important}.ops-top-title h1{margin:0!important;font-size:23px!important;font-weight:850!important;letter-spacing:.015em!important;color:#f5fbff!important;white-space:nowrap!important}
+.ops-top-title #topTitle{display:block!important;color:#8bc9ed!important;font-size:13px!important;margin-top:3px!important;font-weight:650!important}
+.ops-top-meta{text-align:right!important;min-width:142px!important;padding-left:14px!important;border-left:1px solid #0c547c!important}.ops-region{display:block!important;color:#78b2d2!important;font-size:8px!important;letter-spacing:.08em!important;font-weight:800!important}
+#opsClock{display:block!important;font-size:22px!important;font-weight:900!important;font-variant-numeric:tabular-nums!important;color:#fff!important;line-height:1.15!important}#opsDate{display:block!important;color:#92b4cd!important;font-size:9px!important}
+#who{background:#073250!important;border:1px solid #0a78ac!important;color:#c6f0ff!important;border-radius:8px!important;font-weight:800!important}
+#persistentLoc{position:sticky!important;top:82px!important;z-index:30!important;margin:0 16px!important;padding:8px 15px!important;min-height:56px!important;display:flex!important;align-items:center!important;gap:15px!important;border:1px solid #00aefa!important;border-radius:0 0 10px 10px!important;background:linear-gradient(90deg,#05243a,#061a2b 70%)!important;box-shadow:0 0 17px #00aaff32,inset 0 0 18px #008aca16!important}
+#plRoad{display:inline!important;color:#d8f4ff!important;font-size:13px!important;font-weight:850!important;letter-spacing:.04em!important}#plMM{display:inline!important;margin-left:13px!important;color:#fff!important;font-size:19px!important;font-weight:900!important}
+#plSub{display:inline!important;margin-left:12px!important;color:#7fb7d6!important;font-size:10px!important}#plStatus{padding:5px 9px!important;border:1px solid #087e76!important;border-radius:999px!important;background:#063e37!important;color:#00efa3!important;font-weight:900!important;font-size:9px!important;white-space:nowrap!important}
+#plEnable,#plMap{min-height:34px!important;padding:0 11px!important;border:1px solid #0786bb!important;border-radius:8px!important;background:#063657!important;color:#dff6ff!important;font-size:10px!important;font-weight:850!important;white-space:nowrap!important}#plEnable{margin-left:auto!important}
+main.view{max-width:none!important;margin:0!important;padding:14px 16px 25px!important}.ops-mobile-tiles{display:none!important}
+.ops-dashboard{display:grid!important;gap:12px!important;min-width:0!important}
+.ops-topgrid{display:grid!important;grid-template-columns:minmax(230px,.82fr) minmax(440px,2.55fr) minmax(250px,.9fr)!important;gap:11px!important;min-width:0!important}
+.ops-middlegrid{display:grid!important;grid-template-columns:minmax(300px,1.08fr) minmax(430px,1.78fr) minmax(270px,1.02fr)!important;gap:11px!important;align-items:stretch!important;min-width:0!important}
+.ops-bottomgrid{display:grid!important;grid-template-columns:minmax(380px,2.05fr) minmax(290px,1fr) minmax(235px,.78fr)!important;gap:11px!important;min-width:0!important}
+.ops-panel{position:relative!important;min-width:0!important;overflow:hidden!important;border:1px solid #087caf!important;border-radius:9px!important;background:linear-gradient(145deg,#061a2a 0,#041320 100%)!important;box-shadow:0 0 0 1px #03253b,0 7px 20px #0006,inset 0 0 22px #06324d22!important}
+.ops-topgrid>.ops-panel{min-height:206px!important}.ops-middlegrid>.ops-panel{min-height:342px!important}.ops-bottomgrid>.ops-panel{min-height:220px!important}
+.ops-panel-head{display:flex!important;align-items:center!important;gap:9px!important;min-height:40px!important;padding:0 12px!important;border-bottom:1px solid #087caf!important;background:linear-gradient(90deg,#082b43,#061c2e)!important;color:#f3fbff!important}
+.ops-panel-head b{font-size:13px!important;font-weight:850!important;letter-spacing:.01em!important;min-width:0!important}.ops-heading-icon{color:#20c7ff!important;font-size:17px!important;font-weight:900!important;text-shadow:0 0 8px #00baff77!important}
+.ops-panel-head small{margin-left:auto!important;color:#77aeca!important;font-size:9px!important;font-weight:700!important}.ops-live-pill{margin-left:auto!important;padding:3px 7px!important;border-radius:999px!important;background:#063e34!important;border:1px solid #08785d!important;color:#00f0a6!important;font-size:8px!important;font-weight:900!important;letter-spacing:.08em!important}
+.ops-ai-list{padding:4px 11px!important}.ops-ai-row{display:grid!important;grid-template-columns:27px 1fr auto!important;align-items:center!important;gap:8px!important;min-height:48px!important;border-bottom:1px solid #10314a!important}.ops-ai-row:last-child{border-bottom:0!important}
+.ops-ai-symbol{display:grid!important;place-items:center!important;width:25px!important;height:25px!important;border:1px solid #078e75!important;border-radius:8px!important;color:#00f0a6!important;font-size:13px!important;box-shadow:0 0 10px #00cc8b22!important}
+.ops-ai-name b{display:block!important;font-size:11px!important;color:#e9f7ff!important}.ops-ai-name small{display:block!important;margin-top:2px!important;color:#86a9c0!important;font-size:9px!important}
+.ops-status-dot{width:16px!important;height:16px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#064b38!important;border:1px solid #00d88b!important;color:#00f0a3!important;font-size:10px!important}.ops-status-dot.warn{background:#4b2b0e!important;border-color:#e6912d!important;color:#ffc16f!important}
+.ops-camera-strip{height:calc(100% - 41px)!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:7px!important;min-width:0!important}
+.ops-cam-tile{position:relative!important;display:block!important;min-width:0!important;overflow:hidden!important;padding:0!important;border:1px solid #124a69!important;border-radius:6px!important;background:#02101b!important;color:#e9f7ff!important;text-align:left!important}
+.ops-cam-tile img{display:block!important;width:100%!important;height:120px!important;object-fit:cover!important}.ops-cam-tile span{display:block!important;padding:6px 7px!important;font-size:9px!important;line-height:1.3!important;color:#d7eafa!important;border-top:1px solid #165072!important}.ops-cam-tile em{float:right!important;color:#00f0a3!important;font-style:normal!important;font-weight:900!important}
+.ops-empty{padding:14px!important;color:#779bb5!important;font-size:10px!important}
+.ops-overview-stats{padding:5px 12px!important}.ops-stat{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:39px!important;border-bottom:1px solid #12334a!important}.ops-stat:last-child{border-bottom:0!important}
+.ops-stat span{font-size:10px!important;color:#b3d0e3!important}.ops-stat b{font-size:14px!important;color:#fff!important;font-weight:900!important;font-variant-numeric:tabular-nums!important}
+.ops-incidents-panel{padding-bottom:8px!important}.ops-inc-head{background:linear-gradient(90deg,#32111c,#101826)!important;border-bottom-color:#8e2635!important}.ops-alert-icon{display:grid!important;place-items:center!important;width:23px!important;height:23px!important;border-radius:6px!important;background:#b61e2b!important;color:#fff!important}
+.ops-count-pill{margin-left:auto!important;padding:4px 8px!important;border:1px solid #285674!important;border-radius:999px!important;background:#09273d!important;color:#9ddcff!important;font-size:9px!important;font-weight:800!important}
+.ops-subline{padding:7px 11px 4px!important;color:#769ab4!important;font-size:9px!important}#mine,#maybe{padding:0 8px!important}
+#mine>.card,#maybe>.card{padding:10px!important;margin:0 0 6px!important;border-radius:7px!important;border:1px solid #18415b!important;border-left:3px solid #e0454e!important;background:linear-gradient(95deg,#1d1722,#081c2b)!important;box-shadow:inset 0 0 10px #ff445511!important}
+#mine .card h4,#maybe .card h4{font-size:12px!important;line-height:1.25!important;margin-bottom:5px!important}#mine .card .meta,#maybe .card .meta{font-size:9px!important;margin-bottom:4px!important}
+#mine .card p,#maybe .card p{font-size:10px!important;line-height:1.35!important;margin-bottom:4px!important}#mine .pill,#maybe .pill{font-size:8px!important;padding:2px 5px!important}
+#mine .card button,#maybe .card button{font-size:9px!important}#incView .empty{padding:14px!important;font-size:10px!important;color:#8ab3cb!important}
+.ops-subhead{display:flex!important;justify-content:space-between!important;padding:8px 10px 4px!important;color:#9ec8e0!important;font-size:10px!important;font-weight:800!important}.ops-subhead small{color:#779bb5!important}
+.ops-updated{display:block!important;padding:2px 11px!important;color:#6287a2!important;font-size:8px!important}#incView .more{margin:4px 8px 0!important}#incView .more summary{font-size:10px!important}
+.ops-map-panel{min-height:342px!important}.ops-map-panel>.ops-panel-head{position:relative!important;z-index:2!important}
+#mapPage{position:relative!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#071522!important}
+#mapBox{height:280px!important;min-height:280px!important;background:#071522!important}.mapctl{top:8px!important;left:8px!important;right:8px!important;gap:5px!important}
+.mapctl button{padding:6px 8px!important;min-height:29px!important;border:1px solid #286487!important;border-radius:5px!important;background:#041b2c!important;color:#e6f8ff!important;font-size:9px!important;font-weight:800!important}
+.mapnote{position:absolute!important;bottom:7px!important;left:8px!important;z-index:3!important;padding:4px 7px!important;border-radius:5px!important;background:#031321dd!important;color:#a3c8df!important;font-size:8px!important}
+.ops-open-map{margin-left:auto!important;padding:5px 8px!important;border-radius:5px!important;border:1px solid #1b5b7a!important;background:#06263c!important;color:#9fe5ff!important;font-size:9px!important;font-weight:800!important}
+.ops-my-unit{padding:12px!important}.ops-my-unit .op{display:flex!important;align-items:center!important;gap:10px!important}.ops-my-unit .av{width:38px!important;height:38px!important;border-radius:8px!important;background:linear-gradient(140deg,#087dbb,#064066)!important;border:1px solid #0bb8f3!important;color:#fff!important;font-weight:900!important}
+.ops-my-unit .op b{font-size:12px!important;color:#fff!important}.ops-my-unit .op small{display:block!important;color:#80a9c4!important;font-size:9px!important;margin-top:3px!important}
+.ops-unit-meta{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:13px!important;padding-top:10px!important;border-top:1px solid #12374e!important}
+.ops-unit-meta small{display:block!important;color:#789cb6!important;font-size:8px!important;text-transform:uppercase!important;letter-spacing:.08em!important}.ops-unit-meta b{display:block!important;margin-top:4px!important;color:#dff4ff!important;font-size:10px!important}
+#homeUnitsP{margin:0 10px 8px!important;padding:10px!important;background:#061726!important;border:1px solid #12415f!important;border-radius:7px!important}#homeUnitsP .ptitle{font-size:10px!important}
+#homeUnits .tile{padding:6px!important;background:#09243a!important;border:1px solid #194764!important;border-radius:6px!important}#homeUnits .tile b{font-size:15px!important}#homeUnits .tile span{font-size:8px!important}
+#unitsBox{margin:8px!important;background:#061726!important;border:1px solid #155278!important;border-radius:7px!important}#unitsBox>summary{padding:9px!important;font-size:10px!important;color:#d8edfa!important}#unitsList{padding:0 9px 9px!important}.ops-units-list .urow{padding:7px 0!important;font-size:9px!important}
+.ops-radio-panel{padding-bottom:8px!important}#homeRadio{display:flex!important;flex-wrap:wrap!important;gap:8px 15px!important;padding:8px 11px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#9cc6df!important;font-size:9px!important}#homeRadio span{font-size:9px!important}
+#homeLast{margin:0 10px 7px!important;padding:6px 8px!important;border:1px solid #154766!important;border-radius:5px!important;background:#071d2e!important;color:#e5f6ff!important;font-size:9px!important}#homeLast small{font-size:8px!important}
+.ops-transcripts{padding:0 9px!important}.ops-tx-row{display:grid!important;grid-template-columns:58px 62px minmax(0,1fr) auto!important;gap:7px!important;align-items:center!important;min-height:28px!important;padding:4px 3px!important;border-top:1px solid #102f45!important;color:#d4e8f6!important}
+.ops-tx-time{color:#82a9c4!important;font-size:8px!important;font-variant-numeric:tabular-nums!important}.ops-tx-unit{color:#f0f8ff!important;font-size:9px!important;font-weight:800!important}.ops-tx-text{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:9px!important}.ops-tx-tag{padding:2px 5px!important;border-radius:4px!important;background:#064332!important;color:#00eea0!important;font-size:7px!important;font-weight:900!important}
+.ops-groq-panel{background:linear-gradient(145deg,#071b2b,#07121e)!important}.ops-interpretation{padding:10px!important}
+.ops-groq-focus{padding:8px!important;border:1px solid #71252b!important;border-radius:5px!important;background:linear-gradient(90deg,#34151b,#1b121c)!important;color:#ff9b75!important;font-size:11px!important;font-weight:850!important}
+.ops-groq-focus small{display:block!important;color:#d6a1a0!important;font-size:8px!important;margin-bottom:4px!important}.ops-groq-fields{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;padding:10px 3px!important}
+.ops-groq-fields small{display:block!important;color:#779ab4!important;font-size:8px!important;text-transform:uppercase!important}.ops-groq-fields b{display:block!important;margin-top:3px!important;color:#e5f5ff!important;font-size:10px!important;line-height:1.3!important}
+.ops-groq-latest{padding:7px!important;border-radius:5px!important;background:#081f31!important;color:#a9c9de!important;font-size:9px!important;line-height:1.4!important}
+.ops-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important;padding:11px!important}
+.ops-actions button{display:flex!important;align-items:center!important;gap:7px!important;justify-content:flex-start!important;min-height:42px!important;padding:0 9px!important;border:1px solid #155477!important;border-radius:6px!important;background:linear-gradient(145deg,#0b3451,#062238)!important;color:#e5f6ff!important;font-size:9px!important;font-weight:800!important;text-align:left!important}
+.ops-actions button span{display:grid!important;place-items:center!important;width:20px!important;height:20px!important;border-radius:5px!important;background:#07527a!important;color:#8de5ff!important;font-size:12px!important}#opsCreateWrap{grid-column:1/-1!important}#opsCreateWrap button{width:100%!important;justify-content:center!important}
+#cadPage .cadhead{border-bottom:1px solid #124c6e!important;padding-bottom:9px!important}#cadDash>*{background:linear-gradient(140deg,#082c45,#061725)!important;border-color:#155476!important}#cadRadio{background:#061a2a!important;border-color:#145276!important}
+#cadSearch input,#cadDays,#camsQ{background:#041522!important;color:#edf8ff!important;border-color:#155476!important}.ctabs button{background:#071e31!important;border-color:#154968!important;color:#9dc5de!important}.ctabs button.on{background:#07517f!important;border-color:#00aee9!important;color:#fff!important}
+#cadList .cadi{border-color:#154967!important;background:#061a2a!important}#camsBy{background:#061a2a!important;border-color:#155476!important}#camsBy button[aria-pressed=true]{background:#07517f!important}
+#camsList .czone{background:#061a2a!important;border-color:#155476!important}#profilePage>.panel,.plist{background:#061a2a!important;border-color:#155476!important}#profilePage .pgroup{color:#55bce9!important}
+#signin{background:radial-gradient(ellipse at 50% -5%,#06436b 0,transparent 60%),#030b14!important}#signin .scard{background:#061a2a!important;border:1px solid #087caf!important;box-shadow:0 0 30px #008bca22!important}#signin .field,#signin select{background:#031321!important;border-color:#155476!important}
+nav.bnav{display:none!important}
+#board.map-expanded .ops-topgrid,#board.map-expanded .ops-middlegrid>*:not(#opsMapPanel),#board.map-expanded .ops-bottomgrid,#board.map-expanded .ops-mobile-tiles{display:none!important}
+#board.map-expanded .ops-dashboard{display:block!important}#board.map-expanded #opsMapPanel{min-height:calc(100dvh - 170px)!important}#board.map-expanded #mapPage{height:calc(100dvh - 170px)!important}#board.map-expanded #mapBox{height:calc(100dvh - 230px)!important;min-height:calc(100dvh - 230px)!important}
+@media(max-width:1180px) and (min-width:761px){
+#shell{grid-template-columns:170px minmax(0,1fr)!important}#shell>.side{width:170px!important}.ops-brand{min-width:185px!important}.ops-brand b{font-size:17px!important}.ops-brand small{font-size:8px!important}.ops-top-title h1{font-size:18px!important}
+.ops-topgrid{grid-template-columns:minmax(190px,.82fr) minmax(300px,1.8fr)!important}.ops-overview-panel{grid-column:1/-1!important;min-height:130px!important}.ops-overview-stats{display:grid!important;grid-template-columns:repeat(4,1fr)!important}
+.ops-middlegrid{grid-template-columns:minmax(240px,1fr) minmax(340px,1.5fr)!important}.ops-unit-panel{grid-column:1/-1!important}.ops-bottomgrid{grid-template-columns:1fr 1fr!important}.ops-actions-panel{grid-column:1/-1!important}
 }
-body{background:#050d18!important;color:var(--ink)!important}
-#shell{background:transparent!important}
-#shell>div{min-width:0!important}
-.top{background:rgba(7,17,31,.94)!important;border-bottom:1px solid #1c3551!important;backdrop-filter:blur(18px)!important}
-.top h1{font-size:18px!important;font-weight:850!important;letter-spacing:.02em!important}
-.tlogo{border-radius:10px!important}
-.unitchip{background:#102944!important;border:1px solid #2a4b6d!important;border-radius:12px!important;color:#8dccff!important;font-weight:800!important}
-#persistentLoc{background:linear-gradient(105deg,#0d2743,#0b1a2d 72%)!important;border:1px solid #28517a!important;border-radius:15px!important;margin:10px 14px 0!important;padding:11px 13px!important;box-shadow:0 10px 30px #0005!important;gap:12px!important}
-#plRoad{color:#d7eaff!important;letter-spacing:.04em!important;text-transform:uppercase!important}
-#plMM{color:#69b8ff!important;font-size:23px!important;line-height:1.1!important}
-#plStatus{background:#103d34!important;color:#74e9bd!important;border:1px solid #226c5b!important;border-radius:999px!important;font-weight:850!important}
-#plEnable,#plMap{border-radius:10px!important;background:#174b7c!important;color:#fff!important;border:1px solid #367bb6!important;font-weight:750!important}
-main.view{padding:16px 14px calc(var(--navH) + 24px)!important;max-width:1500px!important;margin:0 auto!important}
-.scr{min-width:0!important}
-.sec{display:flex!important;align-items:center!important;justify-content:space-between!important;color:#dcecff!important;font-size:15px!important;font-weight:850!important;letter-spacing:.015em!important;margin:20px 2px 10px!important}
-.sec small{font-size:11px!important;color:#8ba5c2!important;font-weight:650!important}
-.panel,.card,.cadi,.plist,.czone,.ccam{background:linear-gradient(145deg,#12243a,#0d1b2d)!important;border:1px solid #29435f!important;border-radius:17px!important;box-shadow:0 8px 22px #0003!important}
-#sign.hero{position:relative!important;overflow:hidden!important;padding:20px!important;border-radius:19px!important;border:1px solid #24598a!important;background:radial-gradient(ellipse at 95% 0%,#174d7c 0,transparent 48%),linear-gradient(125deg,#102b49,#0c1b30 75%)!important;box-shadow:0 14px 32px #0004!important;min-height:142px!important}
-#sign.hero:after{content:"";position:absolute;right:-34px;bottom:-78px;width:190px;height:190px;border:1px solid #3b8bd055;border-radius:50%;box-shadow:0 0 0 20px #3b8bd018,0 0 0 42px #3b8bd010;pointer-events:none}
-#sign .tag{color:#8bcaff!important;font-size:10px!important;font-weight:900!important;letter-spacing:.13em!important;text-transform:uppercase!important}
-#sign h2{font-size:clamp(22px,4vw,30px)!important;line-height:1.12!important;font-weight:900!important;margin:8px 0!important;color:#fff!important}
-#sign .state{display:inline-flex!important;padding:7px 11px!important;border-radius:999px!important;background:#103c34!important;color:#7de9bd!important;border:1px solid #236e5a!important;font-size:12px!important;font-weight:800!important}
-#sign .hmeta{color:#a9c4df!important;font-size:12px!important;margin-top:10px!important}
-#incView{margin-top:18px!important}
-#mine,#maybe{display:grid!important;gap:10px!important}
-#mine>.card,#maybe>.card{padding:14px!important;border-left:3px solid #258df0!important}
-.grid2.grid3{display:grid!important;grid-template-columns:1fr!important;gap:12px!important;margin-top:16px!important}
-.grid2.grid3>.panel{padding:15px!important;min-width:0!important}
-.panel .ptitle{color:#e6f2ff!important;font-size:14px!important;font-weight:850!important}
-.op .av{background:linear-gradient(145deg,#1879cf,#17416b)!important;color:#fff!important;border:1px solid #4b9be0!important;border-radius:14px!important;font-weight:900!important}
-.kv{border-top:1px solid #29435f!important;margin-top:12px!important;padding-top:10px!important}
-.kv span:nth-child(odd){color:#8ea8c4!important}
-.kv span:nth-child(even){color:#e1efff!important;font-weight:800!important}
-#homeRadio,.rstat,.lasttx{background:#0a192a!important;border:1px solid #29435f!important;border-radius:12px!important;color:#d8e9fb!important}
-#homeLast{color:#c9dcf1!important}
-#elseWrap{margin-top:14px!important}
-#cadPage .cadhead{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;color:#9fc4e8!important;font-size:12px!important;font-weight:750!important;margin:2px 2px 12px!important}
-#cadDash{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:12px!important}
-#cadDash>*{background:linear-gradient(145deg,#132b45,#0d1d31)!important;border:1px solid #2b4a69!important;border-radius:14px!important;padding:12px!important}
-#cadRadio{background:#0b1c2f!important;border:1px solid #29435f!important;border-radius:14px!important;padding:12px!important;margin-bottom:12px!important}
-.csearch{display:flex!important;gap:8px!important;margin:12px 0!important}
-.csearch .sw{flex:1!important;min-width:0!important}
-.csearch input,#cadDays,#camsQ{min-height:46px!important;background:#0b1b2d!important;color:#edf6ff!important;border:1px solid #2c4967!important;border-radius:12px!important}
-.ctabs{display:flex!important;gap:7px!important;overflow-x:auto!important;padding:3px 1px 10px!important;scrollbar-width:none!important}
-.ctabs button{white-space:nowrap!important;border:1px solid #2b4968!important;border-radius:999px!important;background:#102239!important;color:#a9c1dc!important;padding:9px 13px!important;font-size:12px!important;font-weight:800!important}
-.ctabs button.on{background:#1769ae!important;border-color:#3b9bea!important;color:#fff!important;box-shadow:0 4px 14px #0878d633!important}
-#cadList{display:grid!important;gap:10px!important}
-#cadList>.cadi,#cadList>.card{padding:14px!important}
-.cadfoot{color:#7f99b5!important;font-size:11px!important;line-height:1.5!important}
-#mapPage{border-radius:16px!important;overflow:hidden!important;border:1px solid #28445f!important;background:#091727!important}
-#mapBox{border-radius:15px!important}
-.mapctl{gap:7px!important}
-.mapctl button{background:#0d2138!important;border:1px solid #345576!important;color:#e4f2ff!important;border-radius:11px!important;padding:9px 11px!important;font-weight:750!important;box-shadow:0 4px 12px #0005!important}
-.mapnote{background:#0b1c2e!important;color:#c3d8ed!important;border:1px solid #29435f!important;border-radius:12px!important}
-.camtools{display:grid!important;grid-template-columns:1fr!important;gap:9px!important;margin-bottom:14px!important}
-.camtools .sw{width:100%!important}
-#camsBy{width:100%!important;display:flex!important;background:#0b1b2d!important;border:1px solid #29435f!important;border-radius:12px!important;padding:4px!important}
-#camsBy button{flex:1!important;border-radius:9px!important;color:#a9c1dc!important}
-#camsBy button[aria-pressed=true]{background:#1769ae!important;color:#fff!important}
-#camsList{display:grid!important;gap:12px!important}
-.czone{margin:0!important}
-.czone>summary{padding:15px!important}
-.cgrid{padding:0 10px 10px!important;gap:9px!important}
-.ccam{overflow:hidden!important}
-#profilePage>.panel{padding:18px!important;background:radial-gradient(ellipse at 100% 0%,#194a73,#10243a 65%)!important;border-color:#2c5a80!important}
-#profilePage .pgroup{color:#80bff4!important;font-size:11px!important;font-weight:900!important;letter-spacing:.13em!important;text-transform:uppercase!important;margin:20px 3px 9px!important}
-.plist{overflow:hidden!important}
-.plist>.prow{padding:15px!important;border-color:#253e59!important}
-.plist .pt b{color:#e8f3ff!important}
-.plist .pt small{color:#91a9c3!important;line-height:1.45!important}
-.pbtns{padding:12px!important}
-.btn,.btn.pri{border-radius:11px!important;font-weight:800!important}
-#signin{background:radial-gradient(ellipse at 50% -10%,#17436b 0,transparent 55%),#06111f!important}
-#signin .sbox{max-width:460px!important}
-#signin .sbrand{padding:26px 16px 20px!important}
-#signin .sbrand img{width:64px!important;height:64px!important;border-radius:18px!important;box-shadow:0 8px 24px #0005!important}
-#signin .sbrand h1{font-size:25px!important;font-weight:900!important;letter-spacing:-.03em!important}
-#signin .sbrand p{color:#8faecc!important}
-#signin .scard{background:linear-gradient(145deg,#12263e,#0b1a2c)!important;border:1px solid #2b4968!important;border-radius:21px!important;padding:20px!important;box-shadow:0 18px 44px #0006!important}
-#signin .scard label{color:#b7cde4!important;font-weight:750!important}
-#signin .field,#signin select{background:#08182a!important;border:1px solid #345474!important;color:#fff!important;border-radius:12px!important;min-height:49px!important}
-#signin #goBtn{min-height:52px!important;border-radius:13px!important;background:linear-gradient(100deg,#0879dc,#2498ff)!important;box-shadow:0 8px 22px #0878d644!important;font-size:15px!important;font-weight:900!important}
-nav.bnav{background:rgba(6,16,29,.97)!important;border-top:1px solid #29435f!important;backdrop-filter:blur(18px)!important;box-shadow:0 -8px 24px #0005!important}
-nav.bnav button{color:#7892af!important;font-size:10px!important;font-weight:750!important;gap:4px!important}
-nav.bnav button svg{width:21px!important;height:21px!important}
-nav.bnav button.active,nav.bnav button[aria-current=page]{color:#66b8ff!important}
-.side{background:#081728!important;border-right:1px solid #223d59!important}
-.side .sb{padding:20px 17px!important;border-bottom:1px solid #203a55!important}
-.side button{margin:4px 10px!important;width:calc(100% - 20px)!important;border-radius:11px!important;color:#a7bfd8!important;font-weight:750!important}
-.side button.active,.side button[aria-current=page]{background:#12385d!important;color:#77c3ff!important}
-@media(max-width:899px){
- #shell{display:block!important;min-height:100dvh!important}
- #shell>.side{display:none!important}
- #shell>div{min-height:100dvh!important;padding-bottom:calc(var(--navH) + var(--sab))!important}
- .top{height:58px!important;padding:0 14px!important;position:sticky!important;top:0!important;z-index:35!important}
- .top h1{font-size:17px!important}
- #persistentLoc{position:sticky!important;top:58px!important;z-index:30!important;margin:8px 10px 0!important;padding:9px 10px!important;min-height:72px!important}
- #plRoad{font-size:10px!important}
- #plMM{font-size:20px!important}
- #plSub{font-size:10px!important;line-height:1.2!important}
- #plStatus{font-size:9px!important;padding:4px 6px!important}
- #plEnable,#plMap{padding:0 8px!important;font-size:10px!important;min-height:31px!important}
- main.view{padding:13px 12px calc(88px + var(--sab))!important}
- #sign.hero{padding:18px!important}
- .grid2.grid3{grid-template-columns:1fr!important}
- nav.bnav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:60!important;height:calc(66px + var(--sab))!important;padding:7px 5px calc(7px + var(--sab))!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important}
- nav.bnav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;border:0!important;background:transparent!important;border-radius:10px!important;padding:4px 1px!important;min-width:0!important}
- nav.bnav button.active,nav.bnav button[aria-current=page]{background:#102b47!important;color:#72c2ff!important}
- nav.bnav button svg{display:block!important}
- #mapPage{margin:-13px -12px 0!important;border-radius:0!important;border-left:0!important;border-right:0!important}
- #mapBox{height:calc(100dvh - 58px - 74px - 66px - var(--sab))!important;min-height:420px!important}
- .mapctl{top:8px!important;left:8px!important;right:8px!important}
- .mapctl button{font-size:11px!important;padding:8px 9px!important}
- #profilePage>.panel{margin-bottom:15px!important}
-}
-@media(min-width:900px){
- #shell{display:grid!important;grid-template-columns:232px minmax(0,1fr)!important;min-height:100vh!important}
- #shell>.side{display:flex!important;position:sticky!important;top:0!important;height:100vh!important;width:232px!important;padding:0 0 18px!important;flex-direction:column!important}
- #shell>div{min-width:0!important}
- .top{height:68px!important;padding:0 28px!important}
- #persistentLoc{margin:12px 28px 0!important;position:sticky!important;top:68px!important;z-index:28!important}
- main.view{padding:22px 28px 34px!important}
- nav.bnav{display:none!important}
- #board{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(320px,.9fr)!important;gap:16px!important;align-items:start!important}
- #sign{grid-column:1/-1!important}
- #incView{grid-column:1/-1!important}
- .grid2.grid3{grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
- #cadDash{grid-template-columns:repeat(4,minmax(0,1fr))!important}
- #cadList{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .camtools{grid-template-columns:minmax(300px,1fr) auto!important;align-items:center!important}
- #camsList{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- #mapPage{margin:-22px -28px 0!important}
- #mapBox{height:calc(100vh - 68px - 90px)!important}
-}
-@media(min-width:1250px){
- #board{grid-template-columns:minmax(0,1.55fr) minmax(360px,.85fr)!important}
- #incView{grid-column:1!important;grid-row:2!important}
- .grid2.grid3{grid-column:2!important;grid-row:2/span 2!important;grid-template-columns:1fr!important}
- #elseWrap{grid-column:1!important}
- #camsList{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:760px){
+#shell{display:block!important;min-height:100dvh!important}#shell>.side{position:fixed!important;left:-270px!important;top:0!important;bottom:0!important;width:260px!important;height:100dvh!important;transition:left .2s ease!important;z-index:90!important;box-shadow:12px 0 35px #0009!important}#shell>.side.open{left:0!important}
+.top{height:58px!important;gap:8px!important;padding:0 10px!important}.ops-menu-toggle{display:grid!important;place-items:center!important;width:32px!important;height:34px!important;flex:none!important;padding:0!important;border:1px solid #145477!important;border-radius:7px!important;background:#06243a!important;color:#9ee9ff!important}.ops-menu-toggle svg{width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important}
+.ops-brand{min-width:0!important;gap:5px!important}.ops-brand .nc-mark{width:33px!important;height:24px!important}.ops-brand b{font-size:13px!important}.ops-brand small{font-size:7px!important}.ops-top-title{display:none!important}.ops-top-meta{min-width:0!important;margin-left:auto!important;padding-left:8px!important}.ops-region{display:none!important}#opsClock{font-size:13px!important}#opsDate{font-size:7px!important}#who{padding:0 7px!important;min-height:30px!important;font-size:9px!important}#who svg{display:none!important}
+#persistentLoc{top:58px!important;margin:0 8px!important;min-height:56px!important;padding:6px 8px!important;gap:6px!important;border-radius:0 0 8px 8px!important}#plRoad{display:block!important;font-size:10px!important;line-height:1.2!important}#plMM{display:inline-block!important;margin:2px 6px 0 0!important;font-size:16px!important}#plSub{display:inline!important;margin-left:0!important;font-size:8px!important}#plStatus{font-size:7px!important;padding:4px 5px!important}#plEnable,#plMap{min-height:29px!important;padding:0 6px!important;font-size:8px!important}#plEnable{margin-left:auto!important}
+main.view{padding:10px 9px calc(76px + var(--sab))!important}.ops-mobile-tiles{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;margin:4px 0 11px!important}
+.ops-mobile-tiles button{display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:5px!important;min-height:62px!important;border:1px solid #155477!important;border-radius:8px!important;background:linear-gradient(150deg,#0a2a43,#061827)!important;color:#dff4ff!important;font-size:10px!important}.ops-mobile-tiles button svg{width:19px!important;height:19px!important;color:#76dfff!important}.ops-mobile-tiles button b{font-size:9px!important;font-weight:850!important}
+.ops-dashboard{gap:9px!important}.ops-topgrid,.ops-middlegrid,.ops-bottomgrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important}.ops-topgrid>.ops-panel,.ops-middlegrid>.ops-panel,.ops-bottomgrid>.ops-panel{min-height:auto!important}
+.ops-middlegrid{display:flex!important;flex-direction:column!important}.ops-incidents-panel{order:1!important}.ops-map-panel{order:2!important}.ops-unit-panel{order:3!important}.ops-bottomgrid{display:flex!important;flex-direction:column!important}
+.ops-radio-panel{order:1!important}.ops-groq-panel{order:2!important}.ops-actions-panel{order:3!important}.ops-panel-head{min-height:38px!important;padding:0 10px!important}.ops-panel-head b{font-size:11px!important}
+.ops-camera-strip{grid-template-columns:repeat(3,minmax(0,1fr))!important;min-height:114px!important}.ops-cam-tile img{height:78px!important}.ops-ai-row{min-height:42px!important}.ops-stat{min-height:34px!important}
+#mine>.card,#maybe>.card{padding:11px!important}#mine .card h4,#maybe .card h4{font-size:13px!important}#mine .card .meta,#maybe .card .meta{font-size:10px!important}
+#mapPage{margin:0!important}#mapBox{height:230px!important;min-height:230px!important}.mapctl{top:6px!important;left:6px!important;right:6px!important}.mapctl button{font-size:8px!important;padding:5px 6px!important}.mapnote{font-size:7px!important}
+.ops-unit-meta{grid-template-columns:1fr 1fr!important}.ops-bottomgrid .ops-panel-head{min-height:39px!important}.ops-actions{grid-template-columns:1fr 1fr!important}
+nav.bnav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:80!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;height:calc(62px + var(--sab))!important;padding:5px 4px calc(5px + var(--sab))!important;background:#020d18f7!important;border-top:1px solid #087caf!important;box-shadow:0 -5px 22px #0009!important;backdrop-filter:blur(14px)!important}
+nav.bnav button{display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:3px!important;min-width:0!important;padding:3px 1px!important;border:0!important;border-radius:7px!important;background:transparent!important;color:#719bb5!important;font-size:8px!important;font-weight:850!important}nav.bnav button svg{display:block!important;width:19px!important;height:19px!important}nav.bnav button[aria-current=page]{background:#07304a!important;color:#78e2ff!important}
+#board.map-expanded .ops-middlegrid{display:block!important}#board.map-expanded #opsMapPanel{min-height:calc(100dvh - 165px)!important}#board.map-expanded #mapPage{height:calc(100dvh - 165px)!important}#board.map-expanded #mapBox{height:calc(100dvh - 240px)!important;min-height:calc(100dvh - 240px)!important}
 }
 </style>
+<style id="imap-hidden-shell-fix">#shell[hidden]{display:none!important}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -440,21 +403,27 @@ nav.bnav button[aria-current=page]::before{content:"";position:absolute;top:0;le
 </style>
 <div id="shell" hidden>
   <aside class="side" aria-label="Main navigation">
-    <div class="sb"><img src="logo.png" alt=""><b>IMAP Crash<br>Tracker</b></div>
-    <button type="button" data-go="home"><svg class="i"><use href="#i-home"/></svg>Home</button>
-    <button type="button" data-go="cad"><svg class="i"><use href="#i-cad"/></svg>CAD<span class="nbadge" data-cadcount hidden></span></button>
-    <button type="button" data-go="map"><svg class="i"><use href="#i-map"/></svg>Map</button>
-    <button type="button" data-go="cams"><svg class="i"><use href="#i-cam"/></svg>Cameras</button>
-    <button type="button" data-go="profile"><svg class="i"><use href="#i-user"/></svg>Profile</button>
-    <div class="sfoot2">Incident Clear · IMAP</div>
-  </aside>
+<div class="sb"><svg class="nc-mark" viewBox="0 0 120 48" aria-hidden="true"><path d="M4 29 17 20 31 15 45 13 59 11 74 13 87 12 101 8 110 13 106 21 115 26 103 31 88 30 72 34 55 33 39 37 25 34 13 37Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><div><b>NCDOT – IMAP</b><small>Incident Management Assistance Program</small></div></div>
+<div class="side-label">OPERATIONS</div>
+<button type="button" data-go="home" aria-current="page"><svg class="i"><use href="#i-home"/></svg>Live Operations</button>
+<button type="button" data-go="cad"><svg class="i"><use href="#i-cad"/></svg>CAD / Incidents<span class="nbadge" data-cadcount hidden></span></button>
+<button type="button" data-go="profile"><svg class="i"><use href="#i-user"/></svg>Unit Management</button>
+<button type="button" data-go="cad"><svg class="i"><use href="#i-radio"/></svg>Radio Transcripts</button>
+<button type="button" data-go="cams"><svg class="i"><use href="#i-cam"/></svg>Traffic Cameras</button>
+<button type="button" data-go="home" data-ops-scroll="opsAiPanel"><svg class="i"><use href="#i-shield"/></svg>AI Systems</button>
+<button type="button" data-go="cad" data-ops-tab="hist"><svg class="i"><use href="#i-layers"/></svg>Reports &amp; Analytics</button>
+<button type="button" data-go="home" data-ops-scroll="opsOverview"><svg class="i"><use href="#i-alert"/></svg>System Status</button>
+<div class="side-label side-label-bottom">PERSONAL</div>
+<button type="button" data-go="profile"><svg class="i"><use href="#i-user"/></svg>Settings</button>
+<div class="sfoot2">Incident Clear · IMAP</div></aside>
   <div>
     <header class="top">
-      <img class="tlogo" src="logo.png" alt="Incident Clear">
-      <h1 id="topTitle">Home</h1>
-      <span id="pvTag" class="pv" hidden>PREVIEW</span>
-      <button type="button" id="who" class="unitchip" data-go="profile"><svg class="i" style="width:16px;height:16px"><use href="#i-truck"/></svg><span id="whoUnit">—</span></button>
-    </header>
+<button type="button" class="ops-menu-toggle" id="opsMenuToggle" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<div class="ops-brand"><svg class="nc-mark" viewBox="0 0 120 48" aria-hidden="true"><path d="M4 29 17 20 31 15 45 13 59 11 74 13 87 12 101 8 110 13 106 21 115 26 103 31 88 30 72 34 55 33 39 37 25 34 13 37Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><div><b>NCDOT – IMAP</b><small>Incident Management Assistance Program</small></div></div>
+<div class="ops-top-title"><h1>IMAP Dispatch Operations Center</h1><span id="topTitle">Live Operations</span></div>
+<div class="ops-top-meta"><span class="ops-region">TRIAD REGION · LIVE OPERATIONS</span><span id="opsClock">--:--:--</span><small id="opsDate">—</small></div>
+<span id="pvTag" class="pv" hidden>PREVIEW</span><button type="button" id="who" class="unitchip" data-go="profile"><svg class="i" style="width:16px;height:16px"><use href="#i-truck"/></svg><span id="whoUnit">—</span></button>
+</header>
     <div id="netBar" hidden><svg class="i" style="width:16px;height:16px"><use href="#i-off"/></svg><span id="netText">Offline</span></div>
     <section id="persistentLoc" aria-label="Current highway location">
       <div style="flex:1;min-width:0">
@@ -520,55 +489,44 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--line2)}
 #checked{margin-top:10px}
 </style>
 <section id="board" class="scr" data-scr="home" hidden>
-    <div id="myLoc" class="myloc mytop">
-    <button id="locBtn" type="button" class="btn locbtn"><svg class="i"><use href="#i-target"/></svg>Show my mile marker</button>
-    <div id="locOut" hidden>
-      <div class="locmm"><span id="locRoad">—</span> <b id="locMM" class="num"></b></div>
-      <div class="locsub" id="locSub"></div>
-      <button id="locOff" type="button" class="btn ghost locoff">Turn off</button>
-    </div>
+<div id="myLoc" class="myloc mytop"><button id="locBtn" type="button" class="btn locbtn"><svg class="i"><use href="#i-target"/></svg>Show my mile marker</button><div id="locOut" hidden><div class="locmm"><span id="locRoad">—</span> <b id="locMM" class="num"></b></div><div class="locsub" id="locSub"></div><button id="locOff" type="button" class="btn ghost locoff">Turn off</button></div></div>
+<div class="ops-mobile-tiles" aria-label="Quick navigation">
+<button type="button" data-go="home"><svg class="i"><use href="#i-home"/></svg><b>Live</b></button><button type="button" data-go="cad"><svg class="i"><use href="#i-cad"/></svg><b>Calls</b></button><button type="button" data-go="profile"><svg class="i"><use href="#i-user"/></svg><b>Units</b></button><button type="button" data-go="cams"><svg class="i"><use href="#i-cam"/></svg><b>Cameras</b></button><button type="button" data-go="cad"><svg class="i"><use href="#i-radio"/></svg><b>Radio</b></button><button type="button" data-go="profile"><svg class="i"><use href="#i-layers"/></svg><b>More</b></button></div>
+<div id="sign" class="hero" hidden><div class="tag" id="rgroup"></div><h2 id="rlabel"></h2><div class="state" role="status"><span class="dot"></span><span id="stext">All clear</span></div><div class="hmeta" id="heroMeta"></div></div>
+<div class="ops-dashboard">
+<div class="ops-topgrid">
+<section class="ops-panel ops-ai-panel" id="opsAiPanel"><div class="ops-panel-head"><span class="ops-heading-icon">▣</span><b>AI System Status</b><span class="ops-live-pill">LIVE</span></div><div id="opsAiStatus" class="ops-ai-list"><div class="ops-empty">Connecting to radio and camera services…</div></div></section>
+<section class="ops-panel ops-camera-panel" id="opsCameraPanel"><div class="ops-panel-head"><span class="ops-heading-icon">▣</span><b>Live Traffic Camera Network</b><small id="opsHomeCamCount">Loading feeds…</small></div><div id="opsHomeCameras" class="ops-camera-strip"><div class="ops-empty">Loading available traffic cameras…</div></div></section>
+<section class="ops-panel ops-overview-panel" id="opsOverview"><div class="ops-panel-head"><span class="ops-heading-icon">▥</span><b>System Overview (Today)</b></div><div id="opsOverviewStats" class="ops-overview-stats">
+<div class="ops-stat"><span>Route Alerts</span><b id="opsStatRoute">—</b></div><div class="ops-stat"><span>Open CAD Calls</span><b id="opsStatCalls">—</b></div><div class="ops-stat"><span>Unassigned Calls</span><b id="opsStatUnas">—</b></div><div class="ops-stat"><span>Awaiting Review</span><b id="opsStatReview">—</b></div></div></section>
+</div>
+<div class="ops-middlegrid">
+<section id="incView" class="ops-panel ops-incidents-panel"><div class="ops-panel-head ops-inc-head"><span class="ops-heading-icon ops-alert-icon">!</span><b>Active Incidents</b><span id="opsIncidentCount" class="ops-count-pill">On your route</span></div>
+<div class="ops-subline">Prioritized incidents and hazards for your selected routes.</div><div id="mine"></div>
+<div id="maybeWrap" hidden><div class="ops-subhead">Potentially on your route <small>No mile marker yet</small></div><div id="maybe"></div></div>
+<details id="elseWrap" class="more"><summary class="sec" id="elseSum">Other incidents in your area</summary><div id="else"></div></details><small id="checked" class="ops-updated">Checking for updates…</small></section>
+<section class="ops-panel ops-map-panel" id="opsMapPanel"><div class="ops-panel-head"><span class="ops-heading-icon">⌖</span><b>Triad Region – Live Operations Map</b><button type="button" class="ops-open-map" data-go="map">Expand map ↗</button></div><section id="mapPage" class="scr" data-scr="map" hidden>
+  <div class="mapctl">
+    <button type="button" data-layer="inc" aria-pressed="true"><span class="dot" style="color:var(--red)"></span>Incidents</button>
+    <button type="button" data-layer="cad" aria-pressed="true"><span class="dot" style="color:var(--blue)"></span>CAD calls</button>
+    <button type="button" data-layer="cam" aria-pressed="false"><span class="dot" style="color:#94a3b8"></span>Cameras</button>
+    <button type="button" id="mapMe"><svg class="i" style="width:16px;height:16px"><use href="#i-target"/></svg>Me</button>
   </div>
-  <div id="sign" class="hero">
-    <div class="tag" id="rgroup"></div>
-    <h2 id="rlabel"></h2>
-    <div class="state" role="status"><span class="dot"></span><span id="stext">All clear</span></div>
-    <div class="hmeta" id="heroMeta"></div>
-  </div>
-
-
-  <div id="incView">
-    <div class="sec">On your route <small id="checked">Checking…</small></div>
-    <div id="mine"></div>
-    <div id="maybeWrap" hidden>
-      <div class="sec">Maybe on your route <small>No mile marker yet</small></div>
-      <div id="maybe"></div>
-    </div>
-  </div>
-
-  <div class="grid2 grid3">
-    <div class="panel">
-      <div class="op"><div class="av" id="opAv">P</div><div><b id="opUnit">Unit —</b><small id="opZones"></small></div></div>
-      <div class="kv"><span>Shift</span><span id="opShift">On shift</span><span>Alerts</span><span id="opAlerts">—</span></div>
-    </div>
-    <div class="panel">
-      <div class="ptitle"><b>Radio &amp; AI listening</b><button type="button" class="btn ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-go="cad">CAD<svg class="i" style="width:16px;height:16px"><use href="#i-chev"/></svg></button></div>
-      <div id="homeRadio" class="rstat"><span>Checking…</span></div>
-      <div id="homeLast" class="lasttx" hidden></div>
-    </div>
-    <div class="panel" id="homeUnitsP" hidden>
-      <div class="ptitle"><b>Active units</b><small class="muted">Supervisor</small></div>
-      <div class="ustats" id="homeUnits"></div>
-    </div>
-  </div>
-
-  <div>
-    <details id="elseWrap" class="more">
-      <summary class="sec" id="elseSum">Other incidents in your area</summary>
-      <div id="else"></div>
-    </details>
-  </div>
-  <button id="endShift" type="button" hidden></button>
-</section>
+  <div id="mapBox"></div>
+  <div class="mapnote" id="mapNote">Loading map…</div>
+</section></section>
+<section class="ops-panel ops-unit-panel" id="opsUnitPanel"><div class="ops-panel-head"><span class="ops-heading-icon">♟</span><b>Unit Status</b><span class="ops-count-pill">My Unit</span></div>
+<div class="ops-my-unit"><div class="op"><div class="av" id="opAv">P</div><div><b id="opUnit">Unit —</b><small id="opZones"></small></div></div><div class="ops-unit-meta"><div><small>Shift</small><b id="opShift">On shift</b></div><div><small>Alerts</small><b id="opAlerts">—</b></div></div></div>
+<div class="panel" id="homeUnitsP" hidden><div class="ptitle"><b>Unit Availability Overview</b><small class="muted">Supervisor</small></div><div class="ustats" id="homeUnits"></div></div>
+<details id="unitsBox" class="czone" hidden><summary><span>Active units <span id="unitsCount"></span><small>On the app right now · tap a call to open it</small></span></summary><div id="unitsList" class="ops-units-list"></div></details></section>
+</div>
+<div class="ops-bottomgrid">
+<section class="ops-panel ops-radio-panel" id="opsRadioPanel"><div class="ops-panel-head"><span class="ops-heading-icon">▣</span><b>Live Radio Transcripts – NeMo</b><span class="ops-wave">◖)))</span></div><div id="homeRadio" class="rstat"><span>Checking radio connection…</span></div><div id="homeLast" class="lasttx" hidden></div><div id="opsTranscripts" class="ops-transcripts"><div class="ops-empty">Waiting for radio transcripts…</div></div></section>
+<section class="ops-panel ops-groq-panel" id="opsGroqPanel"><div class="ops-panel-head"><span class="ops-heading-icon">◉</span><b>AI Interpretation (Groq)</b></div><div id="opsInterpretation" class="ops-interpretation"><div class="ops-empty">Structured CAD interpretation will appear here when a call is available.</div></div></section>
+<section class="ops-panel ops-actions-panel" id="opsActionsPanel"><div class="ops-panel-head"><span class="ops-heading-icon">ϟ</span><b>Quick Actions</b></div><div class="ops-actions">
+<button type="button" data-go="cad"><span>▣</span>Open CAD</button><button type="button" data-go="map"><span>⌖</span>Map View</button><button type="button" data-go="cams"><span>▧</span>Camera View</button><button type="button" data-go="profile"><span>♙</span>My Unit</button><div id="opsCreateWrap"><button type="button" id="createBtn" class="btn warn" hidden><span>＋</span>Create Incident</button></div>
+</div></section>
+</div></div></section>
 
 <!-- incident cards -->
 <style>
@@ -770,16 +728,7 @@ details.cad>summary::-webkit-details-marker{display:none}
 .mk{display:grid;place-items:center;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .mk.inc{background:var(--red)}.mk.warn{background:var(--orange)}.mk.cad{background:var(--blue);border-radius:6px}.mk.cam{background:#334155;border-color:#94a3b8}.mk.me{background:var(--green)}
 </style>
-<section id="mapPage" class="scr" data-scr="map" hidden>
-  <div class="mapctl">
-    <button type="button" data-layer="inc" aria-pressed="true"><span class="dot" style="color:var(--red)"></span>Incidents</button>
-    <button type="button" data-layer="cad" aria-pressed="true"><span class="dot" style="color:var(--blue)"></span>CAD calls</button>
-    <button type="button" data-layer="cam" aria-pressed="false"><span class="dot" style="color:#94a3b8"></span>Cameras</button>
-    <button type="button" id="mapMe"><svg class="i" style="width:16px;height:16px"><use href="#i-target"/></svg>Me</button>
-  </div>
-  <div id="mapBox"></div>
-  <div class="mapnote" id="mapNote">Loading map…</div>
-</section>
+
 
 <!-- =================== CAMERAS =================== -->
 <style>
@@ -874,9 +823,9 @@ details.cad>summary::-webkit-details-marker{display:none}
 
   <div class="pgroup">Supervisor</div>
   <div class="plist">
-    <div class="pbtns" style="padding-top:14px"><button type="button" id="supBtn" class="btn"><svg class="i"><use href="#i-shield"/></svg>Supervisor code</button><button type="button" id="createBtn" class="btn warn" hidden><svg class="i"><use href="#i-plus"/></svg>Create a call</button></div>
+    <div class="pbtns" style="padding-top:14px"><button type="button" id="supBtn" class="btn"><svg class="i"><use href="#i-shield"/></svg>Supervisor code</button></div>
     <form id="supForm" class="pbtns" hidden><input id="supIn" class="field" style="flex:2 1 180px" autocomplete="off" autocapitalize="off" placeholder="Supervisor code"><button id="supSave" class="btn pri" type="submit">Unlock</button></form>
-    <details id="unitsBox" class="czone" hidden style="margin:0 14px 14px"><summary><span>Active units <span id="unitsCount"></span><small>On the app right now · tap a call to open it</small></span></summary><div id="unitsList" style="padding:0 14px 12px"></div></details>
+    
   </div>
 
   <div class="pgroup">Test alerts</div>
@@ -899,11 +848,11 @@ details.cad>summary::-webkit-details-marker{display:none}
     </main>
   </div>
   <nav class="bnav" aria-label="Main navigation">
-    <button type="button" data-go="home"><svg class="i"><use href="#i-home"/></svg>Home</button>
-    <button type="button" data-go="cad"><svg class="i"><use href="#i-cad"/></svg>CAD<span class="nbadge" data-cadcount hidden></span></button>
-    <button type="button" data-go="map"><svg class="i"><use href="#i-map"/></svg>Map</button>
-    <button type="button" data-go="cams"><svg class="i"><use href="#i-cam"/></svg>Cameras</button>
-    <button type="button" data-go="profile"><svg class="i"><use href="#i-user"/></svg>Profile</button>
+    <button type="button" data-go="home"><svg class="i"><use href="#i-home"/></svg>Live</button>
+<button type="button" data-go="map"><svg class="i"><use href="#i-map"/></svg>Map</button>
+<button type="button" data-go="cad"><svg class="i"><use href="#i-cad"/></svg>Calls<span class="nbadge" data-cadcount hidden></span></button>
+<button type="button" data-go="cams"><svg class="i"><use href="#i-cam"/></svg>Camera</button>
+<button type="button" data-go="profile"><svg class="i"><use href="#i-user"/></svg>More</button>
   </nav>
 </div>
 
