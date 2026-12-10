@@ -766,7 +766,7 @@ details.cad>summary::-webkit-details-marker{display:none}
   const marker=el("meta","",""); marker.id="ncdotStructureReady"; marker.content="v1"; document.head.append(marker);
 
   side.classList.add("field-rail");
-  side.innerHTML = \`
+  side.innerHTML = `
     <div class="rail-brand"><div class="rail-mark">NC</div><div><b>IMAP FIELD OPS</b><small>NORTH CAROLINA DOT</small></div></div>
     <div class="rail-caption">WORKSPACE</div>
     <button type="button" data-go="home" aria-current="page"><svg class="i"><use href="#i-home"/></svg><span>Overview</span></button>
@@ -777,34 +777,34 @@ details.cad>summary::-webkit-details-marker{display:none}
     <div class="rail-caption rail-caption-bottom">TOOLS</div>
     <button type="button" data-go="cad" data-ops-tab="hist"><svg class="i"><use href="#i-layers"/></svg><span>Call history</span></button>
     <button type="button" data-go="profile"><svg class="i"><use href="#i-shield"/></svg><span>Preferences</span></button>
-    <div class="rail-footer"><span class="rail-footer-mark"></span><div><b>Incident Clear</b><small>IMAP operator workspace</small></div></div>\`;
+    <div class="rail-footer"><span class="rail-footer-mark"></span><div><b>Incident Clear</b><small>IMAP operator workspace</small></div></div>`;
 
   const top=app.querySelector("header.top");
   top.classList.add("field-topbar");
-  top.innerHTML = \`
+  top.innerHTML = `
     <button type="button" class="field-menu" id="opsMenuToggle" aria-label="Open navigation"><span></span><span></span><span></span></button>
     <div class="field-top-brand"><b>NCDOT <i>·</i> IMAP</b><span>FIELD OPERATIONS</span></div>
     <div class="field-top-title"><h1 id="topTitle">Overview</h1><span id="opsDate">—</span></div>
     <div class="field-top-clock"><span id="opsClock">--:--</span><small>LOCAL TIME</small></div>
     <span id="pvTag" class="pv" hidden>PREVIEW</span>
-    <button type="button" id="who" class="field-unit-chip" data-go="profile"><span class="unit-chip-dot"></span><span id="whoUnit">—</span><svg class="i"><use href="#i-chev"/></svg></button>\`;
+    <button type="button" id="who" class="field-unit-chip" data-go="profile"><span class="unit-chip-dot"></span><span id="whoUnit">—</span><svg class="i"><use href="#i-chev"/></svg></button>`;
   app.classList.add("field-app");
   const loc=$("persistentLoc"); loc.classList.add("field-location");
-  loc.innerHTML = \`
+  loc.innerHTML = `
     <div class="location-icon"><svg class="i"><use href="#i-pin"/></svg></div>
     <div class="location-copy"><small>YOUR HIGHWAY POSITION</small><b id="plRoad">Location not started</b><span id="plMM">—</span><em id="plSub">Enable GPS to show your highway and mile marker.</em></div>
     <span id="plStatus" class="location-status">GPS OFF</span>
     <button type="button" id="plEnable" class="location-enable">Enable GPS</button>
-    <button type="button" id="plMap" class="location-map">Map <svg class="i"><use href="#i-chev"/></svg></button>\`;
+    <button type="button" id="plMap" class="location-map">Map <svg class="i"><use href="#i-chev"/></svg></button>`;
   $("main").classList.add("field-main");
 
   const board=$("board"); board.classList.add("field-screen","field-dashboard");
   const mobileTiles=board.querySelector(".ops-mobile-tiles"); mobileTiles?.remove();
   const myLoc=$("myLoc"); if(myLoc){myLoc.hidden=true;myLoc.setAttribute("aria-hidden","true");}
   const rgroup=$("rgroup"), rlabel=$("rlabel"), sign=$("sign");
-  const heading=el("div","page-heading",\`
+  const heading=el("div","page-heading",`
     <div><span class="eyebrow">INCIDENT MANAGEMENT ASSISTANCE PROGRAM</span><h2>Operations overview</h2><p>Live conditions and activity across your selected routes.</p></div>
-    <div class="heading-context"><span class="context-dot"></span><span id="ncdotCoverageLabel">TRIAD REGION</span></div>\`);
+    <div class="heading-context"><span class="context-dot"></span><span id="ncdotCoverageLabel">TRIAD REGION</span></div>`);
   if(rgroup){$("ncdotCoverageLabel").replaceWith(rgroup);rgroup.className="coverage-label";}
   const grid=el("div","dashboard-grid");
   const oldDash=board.querySelector(".ops-dashboard");
@@ -936,12 +936,12 @@ details.cad>summary::-webkit-details-marker{display:none}
   const nav=$("shell").querySelector("nav.bnav");
   if(nav){
     nav.classList.add("field-mobile-nav");
-    nav.innerHTML=\`
+    nav.innerHTML=`
       <button type="button" data-go="home"><svg class="i"><use href="#i-home"/></svg><span>Overview</span></button>
       <button type="button" data-go="map"><svg class="i"><use href="#i-map"/></svg><span>Map</span></button>
       <button type="button" data-go="cad"><svg class="i"><use href="#i-cad"/></svg><span>CAD</span><span class="nbadge" data-cadcount hidden></span></button>
       <button type="button" data-go="cams"><svg class="i"><use href="#i-cam"/></svg><span>Cameras</span></button>
-      <button type="button" data-go="profile"><svg class="i"><use href="#i-user"/></svg><span>Unit</span></button>\`;
+      <button type="button" data-go="profile"><svg class="i"><use href="#i-user"/></svg><span>Unit</span></button>`;
   }
   shell.classList.add("field-shell");
 })();
