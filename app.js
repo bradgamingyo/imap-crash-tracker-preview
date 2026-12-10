@@ -495,7 +495,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     clearInterval(vidTimer);
     vidTimer = setInterval(() => { img.src = bust(url); }, 5000);
     $("vid").hidden = false;
-  });
+  }, true); // Capture before Leaflet receives the popup click.
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && !$("vid").hidden) {
       clearInterval(vidTimer);
