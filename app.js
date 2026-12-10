@@ -256,7 +256,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     seenNotes = new Set([...(seenNotes || []), ...noteKeys]);
     document.querySelectorAll("[data-cadcount]").forEach(b => { b.hidden = !cadUnseen; b.textContent = cadUnseen; });
     if (cadTab === "cad") loadCad(); else homeCad();
-    if (cadTab === "map") mapDraw();
+    if (cadTab === "map" || cadTab === "home") mapDraw();
     if (supKey && (cadTab === "home" || $("unitsBox").open)) loadUnits();
     // "On the app" heartbeat for the supervisors' Active units list (position is sent separately when the mile marker is on).
     if (me?.unit && Date.now() - posSentAt > 120000 && Date.now() - (window.__hereAt || 0) > 120000) {
@@ -609,6 +609,11 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     const was = cadTab;
     cadTab = name;
     for (const [k, [id]] of Object.entries(SCREENS)) $(id).hidden = k !== name;
+    if (name === "home" || name === "map") {
+      $("board").hidden = false;
+      $("mapPage").hidden = false;
+      $("board").classList.toggle("map-expanded", name === "map");
+    } else $("board").classList.remove("map-expanded");
     document.querySelectorAll("nav.bnav [data-go], aside.side [data-go]").forEach(b => { if (b.dataset.go === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("topTitle").textContent = SCREENS[name][1];
     if (!quiet && was !== name) { try { history.pushState({ scr: name }, "", location.pathname + location.search + "#" + name); } catch {} }
@@ -616,7 +621,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     if (!me) return;
     if (name === "cad") { cadUnseen = 0; document.querySelectorAll("[data-cadcount]").forEach(b => { b.hidden = true; }); loadCad(); }
     if (name === "cams") camsOpen();
-    if (name === "map") mapOpen();
+    if (name === "home" || name === "map") { mapOpen(); if (name === "home") homeCamsOpen(); }
     if (name === "profile") paintOperator();
   }
   const showTab = t => go(t === "inc" ? "home" : t);
@@ -629,6 +634,18 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     if (me && SCREENS[h] && h !== cadTab) go(h, true);
     else if (me && !h && cadTab !== "home" && $("cadDetail").hidden) go("home", true);
   });
+  document.addEventListener("click", e => {
+    const b=e.target.closest?.("[data-ops-tab]"); if(!b) return;
+    const val=b.dataset.opsTab; if(val){cadView=val;document.querySelectorAll("#cadTabs [data-ct]").forEach(x=>x.classList.toggle("on",x.dataset.ct===val));setTimeout(()=>{if(cadData&&cadTab==="cad")cadRender();},30);}
+  });
+  document.addEventListener("click", e => {
+    const b=e.target.closest?.("[data-ops-scroll]"); if(!b) return;
+    setTimeout(()=>$(b.dataset.opsScroll)?.scrollIntoView({behavior:"smooth",block:"center"}),80);
+  });
+  $("opsMenuToggle").addEventListener("click", ()=>$("shell").querySelector(".side").classList.toggle("open"));
+  document.addEventListener("click",e=>{if(e.target.closest?.("aside.side [data-go]")&&window.matchMedia("(max-width:760px)").matches)$("shell").querySelector(".side").classList.remove("open");});
+  const opsClockTick=()=>{const now=new Date();$("opsClock").textContent=now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});$("opsDate").textContent=now.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric",year:"numeric"});};
+  opsClockTick();setInterval(opsClockTick,1000);
   // Operator details shown on Home and Profile.
   function paintOperator() {
     if (!me) return;
@@ -679,6 +696,47 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     const last = items.flatMap(x => (x.log || []).filter(l => !l.app).map(l => ({ ...l, no: x.no }))).sort((a, b) => b.at - a.at)[0];
     $("homeLast").hidden = !last;
     if (last) $("homeLast").innerHTML = `<small>Latest transcription · ${esc(new Date(last.at * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))} · call #${esc(last.no)}</small>“${esc(last.text)}”`;
+
+    // Live dashboard content, using only fields already returned by the CAD/radio feed.
+    const activeCalls = items.filter(x => !cadClosed(x));
+    const routeAlerts = (lists.mine || []).length;
+    const tx = items.flatMap(x => (x.log || []).filter(l => !l.app).map(l => ({...l,no:x.no})))
+      .sort((x,y) => (y.at||0)-(x.at||0)).slice(0,5).reverse();
+    const txTime = s => s ? new Date(s*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "—";
+    $("opsIncidentCount").textContent = routeAlerts + " on your route";
+    $("opsStatRoute").textContent = routeAlerts;
+    $("opsStatCalls").textContent = activeCalls.length;
+    $("opsStatUnas").textContent = homeCad.unas ?? "—";
+    $("opsStatReview").textContent = r.review ?? "—";
+    $("opsTranscripts").innerHTML = tx.length ? tx.map(l =>
+      `<div class="ops-tx-row"><time class="ops-tx-time">${esc(txTime(l.at))}</time><b class="ops-tx-unit">#${esc(l.no)}</b><span class="ops-tx-text">${esc(l.text || "")}</span><span class="ops-tx-tag">NeMo</span></div>`
+    ).join("") : '<div class="ops-empty">No radio transcripts are available in the current feed.</div>';
+    const call = [...activeCalls].sort((x,y)=>(y.upd||y.at||0)-(x.upd||x.at||0))[0] || items[0];
+    if (call) {
+      const d = {Eastbound:"EB",Westbound:"WB",Northbound:"NB",Southbound:"SB"}[call.dir] || call.dir || "";
+      const where = [call.road,d,call.mp != null ? "MM "+call.mp : ""].filter(Boolean).join(" ");
+      const log = (call.log || []).filter(l=>!l.app).sort((x,y)=>(y.at||0)-(x.at||0))[0];
+      $("opsInterpretation").innerHTML =
+        `<div class="ops-groq-focus"><small>AI-STRUCTURED CAD CALL · #${esc(call.no)}</small>${esc(String(call.type||"Call").toUpperCase())}</div>
+        <div class="ops-groq-fields">
+          <div><small>Location</small><b>${esc(where || "Not reported")}</b></div>
+          <div><small>Assigned units</small><b>${esc((call.units||[]).length ? call.units.map(u=>"P-"+u).join(", ") : "Not assigned")}</b></div>
+          <div><small>Call status</small><b>${esc(call.status || "Pending")}</b></div>
+          <div><small>Zone</small><b>${esc((call.zones||[]).join(", ") || "Not reported")}</b></div>
+        </div>
+        ${log ? `<div class="ops-groq-latest"><b>Latest radio update · ${esc(txTime(log.at))}</b><br>${esc(log.text || "")}</div>` : ""}`;
+    } else $("opsInterpretation").innerHTML = '<div class="ops-empty">No interpreted CAD call is available in the current feed.</div>';
+    const radioState = !j ? ["UNAVAILABLE","CAD server not reachable",false] : !r.onShift ? ["OFF SHIFT","Radio schedule is inactive",false] : fresh ? ["ONLINE","Recent radio check received",true] : ["STALE","No recent radio check",false];
+    const camList = typeof camsData !== "undefined" && camsData ? camsData.zones || [] : [];
+    const camN = camList.reduce((n,z)=>n+(z.cams||[]).length,0);
+    const aiRows = [
+      ["N","NeMo (Transcription)",radioState[0],radioState[1],radioState[2]],
+      ["G","Groq (Interpretation)",items.length ? "DATA RECEIVED" : "IDLE",items.length ? activeCalls.length+" active CAD record(s)" : "No interpreted call records in this feed",!!items.length],
+      ["C","Gemini (Camera Scans)",camList.length ? "AVAILABLE" : "LOADING",camList.length ? camN+" camera feeds listed" : "Camera directory is loading",camList.length>0]
+    ];
+    $("opsAiStatus").innerHTML = aiRows.map(v =>
+      `<div class="ops-ai-row"><span class="ops-ai-symbol">${v[0]}</span><span class="ops-ai-name"><b>${v[1]}</b><small>${esc(v[3])}</small></span><span class="ops-status-dot ${v[4]?"":"warn"}">${v[4]?"✓":"!"}</span></div>`
+    ).join("");
     const t = document.querySelector('#homeTiles [data-go="cad"] b');
     if (t) { t.textContent = homeCad.unas ?? "–"; t.parentElement.classList.toggle("orange", !!homeCad.unas); }
   }
@@ -820,6 +878,36 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     $("camsList").innerHTML = sections.length ? sections.map(z => `<details class="czone"${z.open ? " open" : ""}><summary><span>${esc(z.title)}${z.mine ? '<span class="cmine">Your zone</span>' : ""} · ${z.list.length} camera${z.list.length === 1 ? "" : "s"}<small>${esc(z.sub)}</small></span></summary>
       <div class="cgrid">${z.list.map(camTile).join("")}</div></details>`).join("")
       : `<div class="cadempty">No cameras match.</div>`;
+  }
+
+
+  async function homeCamsOpen() {
+    const data = await camsLoad();
+    if (!data || !Array.isArray(data.zones)) {
+      $("opsHomeCameras").innerHTML = '<div class="ops-empty">Camera feeds are currently unavailable.</div>';
+      $("opsHomeCamCount").textContent = "Unavailable";
+      return;
+    }
+    const mine = new Set(me ? myRoutes() : []);
+    const zones = [...data.zones].sort((x,y) => {
+      const xm = mine.has(x.id) || mine.has(`${x.group}-all`);
+      const ym = mine.has(y.id) || mine.has(`${y.group}-all`);
+      return Number(ym)-Number(xm);
+    });
+    const seen = new Set(), cams = [];
+    for (const z of zones) for (const c of (z.cams || [])) {
+      if (!seen.has(c.name)) { seen.add(c.name); cams.push(c); }
+    }
+    $("opsHomeCamCount").textContent = cams.length + " feeds";
+    $("opsHomeCameras").innerHTML = cams.length ? cams.slice(0,3).map(c =>
+      `<button type="button" class="ops-cam-tile" data-img="${esc(c.img)}" data-name="${esc(c.name)}"><img loading="lazy" src="${esc(c.img)}" alt=""><span>${esc(c.road)} ${esc(c.dir)} · MM ${esc(c.mp)} <em>● LIVE</em><br>${esc(c.name)}</span></button>`
+    ).join("") : '<div class="ops-empty">No camera feeds are listed.</div>';
+    const row = $("opsAiStatus")?.querySelectorAll(".ops-ai-row")[2];
+    if (row) {
+      const note=row.querySelector(".ops-ai-name small"), dot=row.querySelector(".ops-status-dot");
+      if(note) note.textContent=cams.length+" camera feeds listed";
+      if(dot){dot.classList.toggle("warn",!cams.length);dot.textContent=cams.length?"✓":"!";}
+    }
   }
 
   // ---------- Supervisor: send an incident to chosen zones ----------
@@ -1762,7 +1850,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       leafletTries++;
       if (leafletTries === 8) loadLeaflet();
       $("mapNote").textContent = leafletTries > 25 ? "The map library couldn't load — check your connection, then reopen Map." : "Map is loading…";
-      if (leafletTries <= 25) setTimeout(() => { if (cadTab === "map") mapOpen(); }, 600);
+      if (leafletTries <= 25) setTimeout(() => { if (cadTab === "map" || cadTab === "home") mapOpen(); }, 600);
       return;
     }
     try { mapInit(); } catch (e) { $("mapNote").textContent = `Map error: ${String(e?.message || e).slice(0, 120)}`; return; }
