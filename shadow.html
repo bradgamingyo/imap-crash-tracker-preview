@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemma shadow test · IMAP</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--tx:#e8eaf0;--mut:#9aa3b2;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+h1{font-size:18px;margin:0 0 4px}.mut{color:var(--mut);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:12px 16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}.tile b{display:block;font-size:22px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}.bar button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px}
+.bar button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.row{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 16px 8px;padding:10px 12px}
+.row .t{color:var(--mut);font-size:12px}.row q{display:block;margin:4px 0 8px;quotes:none}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}.cmp div{background:#11141a;border-radius:8px;padding:6px 8px}
+.pill{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;margin-left:6px;border:1px solid}
+.same{color:var(--ok);border-color:var(--ok)}.different{color:var(--bad);border-color:var(--bad)}.blank,.extra{color:var(--warn);border-color:var(--warn)}.unc{color:var(--warn);border-color:var(--warn)}.groq{color:var(--acc);border-color:var(--acc)}
+#msg{padding:16px}
+</style></head><body>
+<header><h1>Gemma shadow test</h1><div class="mut">Preview only. Gemma 4 E4B on the supervisor PC reads every IMAP transmission alongside the live app; nothing live uses these readings. Refreshes every 60 s.</div><div class="mut" id="agent"></div></header>
+<div class="tiles" id="tiles"></div>
+<div class="bar" id="bar"></div>
+<div id="msg"></div><div id="list"></div>
+<script>
+const API = "https://imap-crash-tracker1.bradgamingyo.workers.dev";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let key = ""; try { key = JSON.parse(localStorage.getItem("imapct.supkey")) || ""; } catch {}
+const tm = s => new Date(s * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+let data = null, filt = "all";
+const FILTERS = [["all", "All"], ["different", "Unit differs"], ["blank", "Unit blank"], ["unconfirmed", "Unconfirmed"], ["askGroq", "Would ask Groq"], ["kind", "Kind differs"]];
+function kindMap(k) { return { callup: "chatter", self_report: "self_report", dispatch: "dispatch", status: "status", info: "info", chatter: "chatter" }[k] || k; }
+function render() {
+  if (!data) return;
+  const rows = data.rows, withU = rows.filter(r => r.app.units.length);
+  const c = k => rows.filter(r => r.agree === k).length, pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "-";
+  const made = rows.filter(r => r.gemma.road && !/\b(40|85|285|77|74|73|52|421|29|311|68)\b/.test(r.text)).length;
+  $("tiles").innerHTML = [["Read by Gemma", `${rows.length} / ${data.total}`], ["Unit agrees", pct(c("same"), withU.length)], ["Unit differs", c("different")], ["Unit blank", c("blank")],
+    ["Unconfirmed", rows.filter(r => r.unit && !r.confirmed).length], ["Would ask Groq", rows.filter(r => r.askGroq).length], ["Road not in words", made],
+    ["Avg seconds", rows.length ? (rows.reduce((a, r) => a + (r.gemma.ms || 0), 0) / rows.length / 1000).toFixed(1) : "-"]].map(([a, b]) => `<div class="tile"><span class="mut">${a}</span><b>${b}</b></div>`).join("");
+  $("bar").innerHTML = FILTERS.map(([k, l]) => `<button aria-pressed="${filt === k}" data-f="${k}">${l}</button>`).join("");
+  const show = rows.filter(r => filt === "all" || (filt === "unconfirmed" ? r.unit && !r.confirmed : filt === "askGroq" ? r.askGroq : filt === "kind" ? r.app.kind && r.gemma.kind && kindMap(r.gemma.kind) !== r.app.kind : r.agree === filt)).slice(0, 300);
+  $("list").innerHTML = show.map(r => {
+    const g = r.gemma, a = r.app;
+    const loc = (road, dir, mp) => [road, dir, mp != null ? "MM " + mp : ""].filter(Boolean).join(" ") || "-";
+    return `<div class="row"><div class="t">${tm(r.at)} · radio ${esc(r.rid ?? "?")}<span class="pill ${r.agree === "both none" ? "" : r.agree}">${esc(r.agree)}</span>${r.unit && !r.confirmed ? '<span class="pill unc">unconfirmed</span>' : ""}${r.askGroq ? '<span class="pill groq">would ask Groq</span>' : ""}</div>
+      <q>“${esc(r.text)}”</q>
+      <div class="cmp"><div><b>Live app</b><br>Unit: ${esc(a.units.join("/") || "-")}<br>Kind: ${esc(a.kind || "-")} · ${esc(a.status)}${a.cad ? " · #" + esc(a.cad) : ""}<br>Where: ${esc(loc(a.road, a.dir, a.mp))}</div>
+      <div><b>Gemma + radio rules</b><br>Unit: ${esc(r.unit || "-")} <span class="mut">(${esc(r.why)})</span><br>Kind: ${esc(g.kind || "-")}${g.type ? " · " + esc(g.type) : ""}${g.status ? " · " + esc(g.status) : ""}${g.confidence != null ? " · conf " + g.confidence : ""}<br>Where: ${esc(loc(g.road, g.dir, g.mp))}${g.error ? `<br><span style="color:var(--bad)">${esc(g.error)}</span>` : ""}</div></div></div>`;
+  }).join("") || '<div id="msg" class="mut">Nothing here.</div>';
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { filt = b.dataset.f; render(); } });
+async function load() {
+  if (!key) { $("msg").textContent = "Turn on supervisor mode in the preview app first (same browser), then reload this page."; return; }
+  try {
+    const j = await (await fetch(`${API}/api/gemma-shadow?k=${encodeURIComponent(key)}`, { cache: "no-store" })).json();
+    if (j.error) { $("msg").textContent = j.error === "supervisor only" ? "Supervisor code not accepted. Turn supervisor mode on again in the app." : j.error; return; }
+    data = j; $("msg").textContent = j.rows.length ? "" : "No Gemma readings yet today. Is the Gemma agent running on the PC?";
+    $("agent").textContent = j.seen ? `Gemma agent last reported ${tm(Math.floor(j.seen.at / 1000))} (uploads every 5 min)` : "Gemma agent has not reported yet.";
+    render();
+  } catch (e) { $("msg").textContent = "Couldn't reach the app server: " + e.message; }
+}
+load(); setInterval(load, 60000);
+</script></body></html>
