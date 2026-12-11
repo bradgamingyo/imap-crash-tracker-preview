@@ -1935,14 +1935,41 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       const ESRI = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/";
       const tiles = window.L.tileLayer(`${ESRI}World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, attribution: "Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors" }).addTo(map);
       const labels = window.L.tileLayer(`${ESRI}World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, zIndex: 3 }).addTo(map);
-      // Traffic: TomTom's live flow colours, between the base map and the road labels. Off without a key.
-      if (TOMTOM_MAP_KEY) mapLayers.traffic = window.L.tileLayer(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0-dark/{z}/{x}/{y}.png?key=${encodeURIComponent(TOMTOM_MAP_KEY)}`,
-        { maxZoom: 18, minZoom: 7, zIndex: 2, opacity: .9, updateWhenIdle: true, keepBuffer: 1, attribution: "Traffic &copy; TomTom" });
-      if (mapLayers.traffic) {
-        // Traffic tile tally, shown on the map note, so we can see whether TomTom's pictures arrive.
+      // Traffic: TomTom's live flow colours, only along our IMAP zone highways. Each TomTom tile is drawn on a
+      // canvas and cut to a band around the zone roads (from NCDOT's mile-marker signs); tiles with no zone road
+      // in them are never requested, which also keeps TomTom usage down. Off without a key.
+      if (TOMTOM_MAP_KEY) {
         const tt = window.imapTraffic = { ok: 0, bad: 0 };
-        const show = () => { const n = $("mapNote"); if (n && mapOn.traffic) n.dataset.traffic = ` · traffic tiles ${tt.ok} loaded${tt.bad ? `, ${tt.bad} failed` : ""}`; };
-        mapLayers.traffic.on("tileload", () => { tt.ok++; show(); }).on("tileerror", () => { tt.bad++; show(); });
+        const show = () => { const n = $("mapNote"); if (n) n.dataset.traffic = ` · traffic tiles ${tt.ok} loaded${tt.bad ? `, ${tt.bad} failed` : ""}`; };
+        let linesP = null;
+        const zoneLines = () => linesP ||= Promise.all(ALL_ROUTES.filter(r => !r.weekend).flatMap(r => r.seg.map(async ([road, a, b]) =>
+          (await roadSigns(road, a, b)).filter(x => x.SignMP >= Math.min(a, b) - 0.3 && x.SignMP <= Math.max(a, b) + 0.3).map(x => [x.Latitude, x.Longitude]))))
+          .then(ls => ls.filter(l => l.length > 1)).catch(() => { linesP = null; return []; });
+        const Traffic = window.L.GridLayer.extend({
+          createTile(coords, done) {
+            const tile = document.createElement("canvas"), sz = this.getTileSize();
+            tile.width = sz.x; tile.height = sz.y;
+            zoneLines().then(lines => {
+              const o = coords.scaleBy(sz), pad = 40;
+              const px = lines.map(l => l.map(([la, lo]) => map.project([la, lo], coords.z).subtract(o)));
+              const inTile = px.some(l => l.some((p, k) => k > 0 && Math.max(p.x, l[k - 1].x) > -pad && Math.min(p.x, l[k - 1].x) < sz.x + pad && Math.max(p.y, l[k - 1].y) > -pad && Math.min(p.y, l[k - 1].y) < sz.y + pad));
+              if (!inTile) { done(null, tile); return; }
+              const img = new Image();
+              img.onload = () => {
+                const c = tile.getContext("2d");
+                c.drawImage(img, 0, 0, sz.x, sz.y);
+                c.globalCompositeOperation = "destination-in";   // keep only the band along our roads
+                c.lineWidth = Math.max(16, Math.min(70, 2 ** (coords.z - 12) * 28)); c.lineCap = c.lineJoin = "round"; c.strokeStyle = "#000";
+                for (const l of px) { c.beginPath(); l.forEach((p, k) => k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.stroke(); }
+                tt.ok++; show(); done(null, tile);
+              };
+              img.onerror = () => { tt.bad++; show(); done(new Error("traffic tile"), tile); };
+              img.src = `https://api.tomtom.com/traffic/map/4/tile/flow/relative0-dark/${coords.z}/${coords.x}/${coords.y}.png?key=${encodeURIComponent(TOMTOM_MAP_KEY)}`;
+            });
+            return tile;
+          },
+        });
+        mapLayers.traffic = new Traffic({ minZoom: 9, maxZoom: 18, zIndex: 2, opacity: .95, updateWhenIdle: true, keepBuffer: 1, attribution: "Traffic &copy; TomTom" });
       }
       if (mapLayers.traffic && mapOn.traffic) mapLayers.traffic.addTo(map);
       setInterval(() => { if (mapLayers.traffic && mapOn.traffic && !document.hidden && (cadTab === "map" || cadTab === "home")) mapLayers.traffic.redraw(); }, 300000);
@@ -1959,8 +1986,8 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
   async function trafficCheck() {
     if (!TOMTOM_MAP_KEY) return;
     if (!map) { toast("Traffic will show once the map has loaded."); return; }
-    if (map.getZoom() < 7) { toast("Zoom in to see traffic colours."); return; }
-    const c = map.getCenter(), z = Math.max(7, Math.min(18, Math.round(map.getZoom())));
+    if (map.getZoom() < 9) { toast("Zoom in to see traffic on our zones."); return; }
+    const c = map.getCenter(), z = Math.max(9, Math.min(18, Math.round(map.getZoom())));
     const n = 2 ** z, x = Math.floor((c.lng + 180) / 360 * n), y = Math.floor((1 - Math.log(Math.tan(c.lat * Math.PI / 180) + 1 / Math.cos(c.lat * Math.PI / 180)) / Math.PI) / 2 * n);
     try {
       const r = await fetch(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0-dark/${z}/${x}/${y}.png?key=${encodeURIComponent(TOMTOM_MAP_KEY)}`, { cache: "no-store" });
