@@ -10,6 +10,9 @@ const LIVE_VIDEO = false;   // NCDOT live streams are only available inside Driv
 // Public push key (its private half is the VAPID_PRIVATE_JWK secret in Cloudflare).
 // PREVIEW build: reads live data, but anything that would change it or alert someone is stopped here.
 const PREVIEW = true;
+// TomTom traffic colours on the map (green / orange / red on every road). A separate free TomTom key just for
+// the map, locked to this website in TomTom's dashboard, so the server's slowdown checks keep their own allowance.
+const TOMTOM_MAP_KEY = "";
 const APP_VERSION = "2.0 preview";
 const PREVIEW_BLOCK = /\/api\/(send-zones|clear|cam-false|cad-clear|cad-edit|pos|subscribe|unsubscribe|test-me)\b/;
 const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxjkvQU5aOsG707VwHaMklDFWCLbVWu4";
@@ -1874,7 +1877,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
   // Positions come from the incident's own coordinates, or from NCDOT's mile-marker signs for road + MM.
   // Nothing is placed without one of those; unit positions are not shown.
   let map = null, mapLayers = {}, mapFitted = false;
-  const mapOn = { inc: true, cad: true, unit: true, cam: false };
+  const mapOn = { inc: true, cad: true, unit: true, traffic: true, cam: false };
   const signCache = new Map();
   // NCDOT mile-marker signs for one road between two mile markers (small queries, cached).
   function roadSigns(road, a, b) {
@@ -1929,7 +1932,12 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       // Esri's dark grey basemap (no key needed) with its labels on top; standard OpenStreetMap if it fails.
       const ESRI = "https://services.arcgisonline.com/arcgis/rest/services/Canvas/";
       const tiles = window.L.tileLayer(`${ESRI}World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, attribution: "Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors" }).addTo(map);
-      const labels = window.L.tileLayer(`${ESRI}World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16 }).addTo(map);
+      const labels = window.L.tileLayer(`${ESRI}World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, zIndex: 3 }).addTo(map);
+      // Traffic: TomTom's live flow colours, between the base map and the road labels. Off without a key.
+      if (TOMTOM_MAP_KEY) mapLayers.traffic = window.L.tileLayer(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0-dark/{z}/{x}/{y}.png?key=${encodeURIComponent(TOMTOM_MAP_KEY)}&thickness=7`,
+        { maxZoom: 18, minZoom: 7, zIndex: 2, opacity: .9, updateWhenIdle: true, keepBuffer: 1, attribution: "Traffic &copy; TomTom" });
+      if (mapLayers.traffic && mapOn.traffic) mapLayers.traffic.addTo(map);
+      setInterval(() => { if (mapLayers.traffic && mapOn.traffic && !document.hidden && (cadTab === "map" || cadTab === "home")) mapLayers.traffic.redraw(); }, 120000);
       tiles.on("tileload", () => { tileOk++; });
       tiles.on("tileerror", () => {
         if (++tileErrs === 6 && !tileOk) { map.removeLayer(tiles); map.removeLayer(labels); window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map); }
@@ -1939,9 +1947,10 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       map.on("popupopen", e => { const el = e.popup.getElement(); el?.querySelector("[data-opencad]")?.addEventListener("click", ev => { map.closePopup(); window.imapOpenCall(ev.currentTarget.dataset.opencad); }); });
     }
   }
+  if (!TOMTOM_MAP_KEY) document.querySelectorAll('[data-layer="traffic"]').forEach(b => { b.hidden = true; });
   document.querySelectorAll("[data-layer]").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.layer; mapOn[k] = !mapOn[k]; b.setAttribute("aria-pressed", String(mapOn[k]));
-    if (!map) return;
+    if (!map || !mapLayers[k]) return;
     if (mapOn[k]) mapLayers[k].addTo(map); else map.removeLayer(mapLayers[k]);
     if (k === "cam" && mapOn.cam) mapDraw();
   }));
