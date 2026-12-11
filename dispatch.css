@@ -257,3 +257,8 @@ main.view{padding-top:60px}
 /* the map never draws over pages and the call screen (Leaflet's layers use z-index up to 1000) */
 #mapBox,.leaflet-container{isolation:isolate;z-index:0}
 #cadDetail{z-index:1200}
+/* location bubble a little bigger */
+#locBubble{padding:10px 20px 10px 15px;font-size:16.5px;gap:10px}
+#locBubble .lb-dot{width:12px;height:12px}
+main.view{padding-top:68px}
+@media (min-width:900px){main.view{padding-top:66px}}
