@@ -1744,6 +1744,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
   async function onFix(pos) {
     const { latitude: lat, longitude: lon, accuracy } = pos.coords;
     lastFix = { lat, lon, accuracy }; lastFixAt = Date.now();
+    if (typeof followMe === "function") followMe();
     syncPersistentLocation();
     // Ask NCDOT again only after moving ~150 m or every 20 s.
     if (Date.now() - lastQuery.t < 20000 && kmBetween(lat, lon, lastQuery.lat, lastQuery.lon) < 0.15) return;
@@ -1993,6 +1994,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       });
       for (const k of ["zones", "inc", "cad", "unit", "cam", "me"]) mapLayers[k] = window.L.layerGroup().addTo(map);
       map.removeLayer(mapLayers.cam);
+      map.on("dragstart", () => { mapFollow = false; paintFollow(); });
       map.on("popupopen", e => { const el = e.popup.getElement(); el?.querySelector("[data-opencad]")?.addEventListener("click", ev => { map.closePopup(); window.imapOpenCall(ev.currentTarget.dataset.opencad); }); });
     }
   }
@@ -2018,10 +2020,22 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     if (mapOn[k]) mapLayers[k].addTo(map); else map.removeLayer(mapLayers[k]);
     if (k === "cam" && mapOn.cam) mapDraw();
   }));
+  // Follow me: the map keeps you in the middle as you drive. Dragging the map stops it; tap "Me" to follow again.
+  let mapFollow = true, meMark = null;
+  function followMe() {
+    if (!map || !lastFix || !window.L) return;
+    const ll = [lastFix.lat, lastFix.lon];
+    if (!meMark) meMark = window.L.marker(ll, { icon: mk("me", "", 18), zIndexOffset: 3000 }).bindTooltip("You");
+    meMark.setLatLng(ll); if (!mapLayers.me.hasLayer(meMark)) meMark.addTo(mapLayers.me);
+    if (mapFollow && !document.hidden && (cadTab === "map" || cadTab === "home")) map.setView(ll, Math.max(map.getZoom(), 13), { animate: true });
+  }
+  function paintFollow() { const b = $("mapMe"); if (!b) return; b.setAttribute("aria-pressed", String(mapFollow)); b.lastChild.textContent = mapFollow ? "Following" : "Me"; }
   $("mapMe").addEventListener("click", () => {
-    if (lastFix && map) { map.setView([lastFix.lat, lastFix.lon], 13); mapDraw(); }
-    else { locStart(); toast("Finding your location…"); setTimeout(() => { if (lastFix && map) { map.setView([lastFix.lat, lastFix.lon], 13); mapDraw(); } }, 4000); }
+    mapFollow = true; paintFollow();
+    if (lastFix && map) { followMe(); mapDraw(); }
+    else { locStart(); toast("Finding your location…"); setTimeout(followMe, 4000); }
   });
+  paintFollow();
   let mapBusy = false;
   // Redraw calls and units whenever new CAD data arrives (the map may open before the first CAD load).
   let mapDrawnAt = 0;
@@ -2047,7 +2061,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
         bounds.push([lat, lon]); nInc++;
       }
       mapLayers.me.clearLayers();
-      if (lastFix) { L.marker([lastFix.lat, lastFix.lon], { icon: mk("me", "", 18) }).bindTooltip("You").addTo(mapLayers.me); }
+      meMark = null; followMe();
       const note = extra => { $("mapNote").textContent = `${nCad} call${nCad === 1 ? "" : "s"} · ${nUnit} unit${nUnit === 1 ? "" : "s"} on the map · ${nInc} DriveNC incident${nInc === 1 ? "" : "s"}${lastData?.stale ? " · not live" : ""}${extra || ""}${$("mapNote").dataset.traffic || ""}`; };
       note(" · placing calls…");
       // 2) Open CAD calls, placed at their mile marker.
@@ -2085,7 +2099,8 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
           const signs = (await roadSigns(road, a, b)).filter(x => x.SignMP >= Math.min(a, b) && x.SignMP <= Math.max(a, b));
           if (signs.length > 1) { const ll = signs.map(x => [x.Latitude, x.Longitude]); L.polyline(ll, { color: "#3b82f6", weight: 6, opacity: .55 }).bindTooltip(zoneName(r) || r.label).addTo(mapLayers.zones); bounds.push(...ll); }
         })));
-        if (bounds.length) { map.fitBounds(bounds, { padding: [30, 30], maxZoom: 12 }); mapFitted = true; }
+        if (mapFollow && lastFix) { followMe(); mapFitted = true; }
+        else if (bounds.length) { map.fitBounds(bounds, { padding: [30, 30], maxZoom: 12 }); mapFitted = true; }
         else if (lastFix) map.setView([lastFix.lat, lastFix.lon], 11);
       }
       note("");
