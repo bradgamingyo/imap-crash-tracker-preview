@@ -1974,6 +1974,9 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     else { locStart(); toast("Finding your location…"); setTimeout(() => { if (lastFix && map) { map.setView([lastFix.lat, lastFix.lon], 13); mapDraw(); } }, 4000); }
   });
   let mapBusy = false;
+  // Redraw calls and units whenever new CAD data arrives (the map may open before the first CAD load).
+  let mapDrawnAt = 0;
+  window.addEventListener("imap:cad", () => { if (map && (cadTab === "map" || cadTab === "home") && Date.now() - mapDrawnAt > 15000) { mapDrawnAt = Date.now(); mapDraw(); } });
   async function mapDraw() {
     if (!map || mapBusy || !me) return;
     mapBusy = true;
