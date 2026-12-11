@@ -799,6 +799,8 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     if (t) { t.textContent = homeCad.unas ?? "–"; t.parentElement.classList.toggle("orange", !!homeCad.unas); }
   }
   let cadView = "all", cadData = null;
+  // CAD data fetched by the console (dispatch.js) while another screen (like the map) is open.
+  window.addEventListener("imap:cadraw", e => { if (!e.detail) return; if (cadTab !== "cad") cadData = e.detail; homeCad.at = Date.now(); paintRadio(e.detail); });
   document.addEventListener("click", e => {
     const b = e.target.closest?.("[data-ct]"); if (!b) return;
     cadView = b.dataset.ct;
@@ -1934,7 +1936,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       const tiles = window.L.tileLayer(`${ESRI}World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, attribution: "Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors" }).addTo(map);
       const labels = window.L.tileLayer(`${ESRI}World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, zIndex: 3 }).addTo(map);
       // Traffic: TomTom's live flow colours, between the base map and the road labels. Off without a key.
-      if (TOMTOM_MAP_KEY) mapLayers.traffic = window.L.tileLayer(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0-dark/{z}/{x}/{y}.png?key=${encodeURIComponent(TOMTOM_MAP_KEY)}&thickness=7`,
+      if (TOMTOM_MAP_KEY) mapLayers.traffic = window.L.tileLayer(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0-dark/{z}/{x}/{y}.png?key=${encodeURIComponent(TOMTOM_MAP_KEY)}`,
         { maxZoom: 18, minZoom: 7, zIndex: 2, opacity: .9, updateWhenIdle: true, keepBuffer: 1, attribution: "Traffic &copy; TomTom" });
       if (mapLayers.traffic) {
         // Traffic tile tally, shown on the map note, so we can see whether TomTom's pictures arrive.

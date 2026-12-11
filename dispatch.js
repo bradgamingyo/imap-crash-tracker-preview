@@ -122,6 +122,7 @@ async function loadCadFallback() {
   try {
     const j = await (await fetch(`${API_BASE}/api/cad?z=${encodeURIComponent(ctx.zones.join(","))}&u=${encodeURIComponent(ctx.me.unit || "")}${ctx.supKey ? `&k=${encodeURIComponent(ctx.supKey)}` : ""}`, { cache: "no-store" })).json();
     cad = j; cadAt = Date.now(); paintAll();
+    window.dispatchEvent(new CustomEvent("imap:cadraw", { detail: j }));
   } catch { paintStrip(); }
 }
 
