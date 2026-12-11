@@ -1936,7 +1936,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       });
       for (const k of ["zones", "inc", "cad", "unit", "cam", "me"]) mapLayers[k] = window.L.layerGroup().addTo(map);
       map.removeLayer(mapLayers.cam);
-      map.on("popupopen", e => { const el = e.popup.getElement(); el?.querySelector("[data-opencad]")?.addEventListener("click", ev => openCadDetail(ev.currentTarget.dataset.opencad, "")); });
+      map.on("popupopen", e => { const el = e.popup.getElement(); el?.querySelector("[data-opencad]")?.addEventListener("click", ev => { map.closePopup(); window.imapOpenCall(ev.currentTarget.dataset.opencad); }); });
     }
   }
   document.querySelectorAll("[data-layer]").forEach(b => b.addEventListener("click", () => {
