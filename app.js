@@ -1936,6 +1936,12 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       // Traffic: TomTom's live flow colours, between the base map and the road labels. Off without a key.
       if (TOMTOM_MAP_KEY) mapLayers.traffic = window.L.tileLayer(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0-dark/{z}/{x}/{y}.png?key=${encodeURIComponent(TOMTOM_MAP_KEY)}&thickness=7`,
         { maxZoom: 18, minZoom: 7, zIndex: 2, opacity: .9, updateWhenIdle: true, keepBuffer: 1, attribution: "Traffic &copy; TomTom" });
+      if (mapLayers.traffic) {
+        // Traffic tile tally, shown on the map note, so we can see whether TomTom's pictures arrive.
+        const tt = window.imapTraffic = { ok: 0, bad: 0 };
+        const show = () => { const n = $("mapNote"); if (n && mapOn.traffic) n.dataset.traffic = ` · traffic tiles ${tt.ok} loaded${tt.bad ? `, ${tt.bad} failed` : ""}`; };
+        mapLayers.traffic.on("tileload", () => { tt.ok++; show(); }).on("tileerror", () => { tt.bad++; show(); });
+      }
       if (mapLayers.traffic && mapOn.traffic) mapLayers.traffic.addTo(map);
       setInterval(() => { if (mapLayers.traffic && mapOn.traffic && !document.hidden && (cadTab === "map" || cadTab === "home")) mapLayers.traffic.redraw(); }, 300000);
       tiles.on("tileload", () => { tileOk++; });
@@ -1999,7 +2005,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       }
       mapLayers.me.clearLayers();
       if (lastFix) { L.marker([lastFix.lat, lastFix.lon], { icon: mk("me", "", 18) }).bindTooltip("You").addTo(mapLayers.me); }
-      const note = extra => { $("mapNote").textContent = `${nCad} call${nCad === 1 ? "" : "s"} · ${nUnit} unit${nUnit === 1 ? "" : "s"} on the map · ${nInc} DriveNC incident${nInc === 1 ? "" : "s"}${lastData?.stale ? " · not live" : ""}${extra || ""}`; };
+      const note = extra => { $("mapNote").textContent = `${nCad} call${nCad === 1 ? "" : "s"} · ${nUnit} unit${nUnit === 1 ? "" : "s"} on the map · ${nInc} DriveNC incident${nInc === 1 ? "" : "s"}${lastData?.stale ? " · not live" : ""}${extra || ""}${$("mapNote").dataset.traffic || ""}`; };
       note(" · placing calls…");
       // 2) Open CAD calls, placed at their mile marker.
       step = "CAD calls";
