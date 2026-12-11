@@ -620,7 +620,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
   }, { capture: true, passive: true });
 
   // ---------- Screens & navigation (bottom bar on phones, sidebar on tablets / desktop) ----------
-  const SCREENS = { home: ["board", "Home"], cad: ["cadPage", "IMAP CAD"], map: ["mapPage", "Map"], cams: ["camsPage", "Cameras"], profile: ["profilePage", "Profile"] };
+  const SCREENS = { home: ["board", "Dispatch Console"], cad: ["cadPage", "CAD Calls"], map: ["mapPage", "Map · Calls & Units"], cams: ["camsPage", "Traffic Cameras"], profile: ["profilePage", "My Unit & Settings"] };
   let cadTab = "home", cadUnseen = 0, cadOpen = new Set();
   function go(name, quiet) {
     if (!SCREENS[name]) name = "home";
@@ -755,12 +755,13 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     const camN = camList.reduce((n,z)=>n+(z.cams||[]).length,0);
     const aiRows = [
       ["N","NeMo (Transcription)",radioState[0],radioState[1],radioState[2]],
-      ["G","Groq (Interpretation)",items.length ? "DATA RECEIVED" : "IDLE",items.length ? activeCalls.length+" active CAD record(s)" : "No interpreted call records in this feed",!!items.length],
+      ["G","Gemma (Radio brain)",items.length ? "DATA RECEIVED" : "IDLE",items.length ? activeCalls.length+" active CAD record(s)" : "No interpreted call records in this feed",!!items.length],
       ["C","Gemini (Camera Scans)",camList.length ? "AVAILABLE" : "LOADING",camList.length ? camN+" camera feeds listed" : "Camera directory is loading",camList.length>0]
     ];
     $("opsAiStatus").innerHTML = aiRows.map(v =>
       `<div class="ops-ai-row"><span class="ops-ai-symbol">${v[0]}</span><span class="ops-ai-name"><b>${v[1]}</b><small>${esc(v[3])}</small></span><span class="ops-status-dot ${v[4]?"":"warn"}">${v[4]?"✓":"!"}</span></div>`
     ).join("");
+    try { window.dispatchEvent(new CustomEvent("imap:cad", { detail: j })); } catch {}
     const t = document.querySelector('#homeTiles [data-go="cad"] b');
     if (t) { t.textContent = homeCad.unas ?? "–"; t.parentElement.classList.toggle("orange", !!homeCad.unas); }
   }
@@ -1040,6 +1041,9 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     const d = s.parentElement;
     openCadDetail(d.dataset.no, d.dataset.day || "");
   });
+  window.imapOpenCall = no => { go("cad"); setTimeout(() => openCadDetail(String(no), ""), 0); };
+  window.imapGo = name => go(name);
+  window.imapCtx = () => ({ me, supKey, zones: me ? routeInfo().rs.map(r => r.id) : [] });
   function openCadDetail(no, day) {
     cadDet = { no, day, data: null, editing: false };
     $("cadDetNo").textContent = `#${no}`; $("cadDetDay").textContent = day || "";
@@ -1660,6 +1664,13 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     $("plStatus").textContent = fresh ? "GPS LIVE" : enabled ? (lastFix ? "LAST KNOWN" : "SEARCHING") : "GPS OFF";
     $("plStatus").style.color = fresh ? "var(--greenInk)" : enabled ? "var(--orangeInk)" : "var(--mute)";
     $("plEnable").hidden = enabled;
+    // The bubble at the top of every screen: "You are on I-40 at the 189".
+    const road = $("locRoad").textContent.trim(), mmTxt = $("locMM").textContent.trim().replace(/^MM\s*/i, "");
+    const dir = ($("locSub").textContent.match(/(North|South|East|West)bound/) || [""])[0];
+    const sent = !enabled ? "Tap to show your mile marker" : mmTxt && road && !/^(Not on|Finding|Location|Can't)/.test(road)
+      ? `You are on ${road}${dir ? " " + dir.toLowerCase() : ""} at the ${mmTxt.replace(/\.0$/, "")}` : road || "Finding your mile marker…";
+    const b = $("locBubble");
+    if (b) { $("locBubbleText").textContent = sent; b.dataset.state = !enabled ? "off" : lastFix && fresh && mmTxt ? "live" : "wait"; }
   }
   $("plEnable").addEventListener("click", () => locStart());
   $("plMap").addEventListener("click", () => go("map"));
@@ -1833,7 +1844,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
   // Positions come from the incident's own coordinates, or from NCDOT's mile-marker signs for road + MM.
   // Nothing is placed without one of those; unit positions are not shown.
   let map = null, mapLayers = {}, mapFitted = false;
-  const mapOn = { inc: true, cad: true, cam: false };
+  const mapOn = { inc: true, cad: true, unit: true, cam: false };
   const signCache = new Map();
   // NCDOT mile-marker signs for one road between two mile markers (small queries, cached).
   function roadSigns(road, a, b) {
@@ -1893,7 +1904,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       tiles.on("tileerror", () => {
         if (++tileErrs === 6 && !tileOk) { map.removeLayer(tiles); map.removeLayer(labels); window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map); }
       });
-      for (const k of ["zones", "inc", "cad", "cam", "me"]) mapLayers[k] = window.L.layerGroup().addTo(map);
+      for (const k of ["zones", "inc", "cad", "unit", "cam", "me"]) mapLayers[k] = window.L.layerGroup().addTo(map);
       map.removeLayer(mapLayers.cam);
       map.on("popupopen", e => { const el = e.popup.getElement(); el?.querySelector("[data-opencad]")?.addEventListener("click", ev => openCadDetail(ev.currentTarget.dataset.opencad, "")); });
     }
@@ -1914,7 +1925,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     mapBusy = true;
     const L = window.L, bounds = [];
     const where = c => [c.road, c.dir, c.mp != null ? `MM ${c.mp}` : null].filter(Boolean).join(" · ");
-    let nInc = 0, nCad = 0, step = "incidents";
+    let nInc = 0, nCad = 0, nUnit = 0, step = "incidents";
     try {
       // 1) Incidents with their own coordinates — instant.
       mapLayers.inc.clearLayers();
@@ -1931,7 +1942,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       }
       mapLayers.me.clearLayers();
       if (lastFix) { L.marker([lastFix.lat, lastFix.lon], { icon: mk("me", "", 18) }).bindTooltip("You").addTo(mapLayers.me); }
-      const note = extra => { $("mapNote").textContent = `${nInc} incident${nInc === 1 ? "" : "s"} · ${nCad} CAD call${nCad === 1 ? "" : "s"}${lastData?.stale ? " · not live" : ""}${extra || ""}. Unit positions aren't shown.`; };
+      const note = extra => { $("mapNote").textContent = `${nCad} call${nCad === 1 ? "" : "s"} · ${nUnit} unit${nUnit === 1 ? "" : "s"} on the map · ${nInc} DriveNC incident${nInc === 1 ? "" : "s"}${lastData?.stale ? " · not live" : ""}${extra || ""}`; };
       note(" · placing calls…");
       // 2) Open CAD calls, placed at their mile marker.
       step = "CAD calls";
@@ -1942,6 +1953,24 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
         bounds.push(pt); nCad++;
       }));
       mapLayers.cad.clearLayers(); cadMarks.forEach(m => m.addTo(mapLayers.cad));
+      // 2b) Units signed into the app with GPS on, placed at the mile marker their phone last reported.
+      step = "units";
+      try {
+        const [uj, sj] = await Promise.all([
+          fetch(`${API_BASE}/api/units${supKey ? `?k=${encodeURIComponent(supKey)}` : ""}`, { cache: "no-store" }).then(r => r.json()),
+          fetch(`${API_BASE}/api/unit-status`, { cache: "no-store" }).then(r => r.json()).catch(() => ({}))]);
+        const unitMarks = [];
+        await Promise.all((uj.units || []).filter(u => u.pos?.road && u.pos.mp != null).map(async u => {
+          const pt = await mmPoint(u.pos.road, u.pos.mp); if (!pt) return;
+          const st = sj?.units?.[u.unit]?.status || (u.call?.open ? "On call" : "Available");
+          const cls = { "On call": "uoncall", Available: "uavail", Lunch: "ulunch", "Out of service": "uoos" }[st] || "uunk";
+          const mins = Math.round((Date.now() - u.pos.at) / 60000);
+          unitMarks.push(L.marker(pt, { icon: mk("unit " + cls, esc(u.unit), 30), zIndexOffset: 2000 })
+            .bindPopup(`<b>P-${esc(u.unit)} · ${esc(st)}</b><div class="muted">${esc(where(u.pos))}${u.pos.zone ? " · " + esc(u.pos.zone) : ""}</div><div class="muted">GPS ${mins < 1 ? "just now" : mins + " min ago"}</div>${u.call?.open ? `<div class="pp"><button type="button" data-opencad="${esc(u.call.no)}">Open call #${esc(u.call.no)}</button></div>` : ""}`));
+          bounds.push(pt); nUnit++;
+        }));
+        mapLayers.unit.clearLayers(); unitMarks.forEach(m => m.addTo(mapLayers.unit));
+      } catch {}
       // 3) Your zones as lines along the highway (first time only).
       step = "zones";
       if (!mapFitted) {
