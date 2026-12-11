@@ -311,7 +311,7 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--line2)}
   <div id="mapBox"></div>
   <div class="mapnote" id="mapNote">Loading map…</div>
 </section></section>
-<section class="dc-panel dc-units" aria-label="Unit status"><div class="ops-panel-head"><span class="dc-bar green"></span><b>UNIT STATUS</b><span class="dc-count" id="dcUnitsCount">0</span></div><div id="dcUnits" class="dc-scroll"></div></section>
+<section class="dc-panel dc-units" aria-label="Unit status"><div class="ops-panel-head"><span class="dc-bar green"></span><b>UNIT STATUS</b><span class="dc-count" id="dcUnitsCount">0</span></div><div id="dcUnits" class="dc-scroll"></div><details id="ustatBox" class="dc-ustat"><summary>Shift records &amp; corrections <span id="ustatCount"></span></summary><div id="ustatList"></div></details></section>
 <section class="dc-panel dc-radio" aria-label="Radio log"><div class="ops-panel-head"><span class="dc-bar blue"></span><b>RADIO LOG</b><small class="dc-sub">NeMo · Gemma</small></div><div id="dcRadioLog" class="dc-scroll dc-mono"></div></section>
 <section id="incView" class="dc-panel dc-alerts"><div class="ops-panel-head ops-inc-head"><span class="ops-heading-icon ops-alert-icon">!</span><b>DRIVENC ALERTS</b><span id="opsIncidentCount" class="ops-count-pill">On your route</span></div>
 <div class="ops-subline">Prioritized incidents and hazards for your selected routes.</div><div id="mine"></div>
@@ -319,6 +319,7 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--line2)}
 <details id="elseWrap" class="more"><summary class="sec" id="elseSum">Other incidents in your area</summary><div id="else"></div></details><small id="checked" class="ops-updated">Checking for updates…</small></section>
 <section class="dc-panel dc-sys" id="opsAiPanel"><div class="ops-panel-head"><span class="ops-heading-icon">▣</span><b>SYSTEMS</b><span class="ops-live-pill">LIVE</span></div><div id="opsAiStatus" class="ops-ai-list"><div class="ops-empty">Connecting to radio and camera services…</div></div></section>
 </div>
+<p class="supfoot"><a href="https://www.paypal.com/donate/?hosted_button_id=YN8HUUGFTG9J2" target="_blank" rel="noopener">♥ Support this app</a><span class="costline"></span></p>
 <div class="dc-legacy" hidden>
 <div id="myLoc" class="myloc mytop"><button id="locBtn" type="button" class="btn locbtn"><svg class="i"><use href="#i-target"/></svg>Show my mile marker</button><div id="locOut" hidden><div class="locmm"><span id="locRoad">—</span> <b id="locMM" class="num"></b></div><div class="locsub" id="locSub"></div><button id="locOff" type="button" class="btn ghost locoff">Turn off</button></div></div>
 <div class="ops-mobile-tiles" aria-label="Quick navigation">
@@ -511,6 +512,7 @@ details.cad>summary::-webkit-details-marker{display:none}
     <button type="button" data-ct="mine">Assigned <i></i></button>
     <button type="button" data-ct="self">Self-dispatched <i></i></button>
     <button type="button" data-ct="unas">Unassigned <i></i></button>
+    <button type="button" data-ct="radio">Unassigned radio <i></i></button>
     <button type="button" data-ct="hist">History <i></i></button>
   </nav>
   <div id="cadUnitBar" class="cunit" hidden><label for="cadUnit">Unit</label><select id="cadUnit"><option value="">All units</option></select></div>
@@ -643,7 +645,7 @@ details.cad>summary::-webkit-details-marker{display:none}
 
   <div class="pgroup">Supervisor</div>
   <div class="plist">
-    <div class="pbtns" style="padding-top:14px"><button type="button" id="supBtn" class="btn"><svg class="i"><use href="#i-shield"/></svg>Supervisor code</button></div>
+    <div class="pbtns" style="padding-top:14px"><button type="button" id="supBtn" class="btn"><svg class="i"><use href="#i-shield"/></svg>Supervisor code</button><button type="button" id="supSetBtn" class="btn" hidden>🔑 Change supervisor code</button></div>
     <form id="supForm" class="pbtns" hidden><input id="supIn" class="field" style="flex:2 1 180px" autocomplete="off" autocapitalize="off" placeholder="Supervisor code"><button id="supSave" class="btn pri" type="submit">Unlock</button></form>
     
   </div>
@@ -663,6 +665,7 @@ details.cad>summary::-webkit-details-marker{display:none}
     <div class="prow"><div class="pt"><b>Version</b><small id="pfVer"></small></div></div>
   </div>
   <div id="sign2" hidden><span id="rgroup2"></span></div>
+<p class="supfoot"><a href="https://www.paypal.com/donate/?hosted_button_id=YN8HUUGFTG9J2" target="_blank" rel="noopener">♥ Support this app</a><span class="costline"></span></p>
 </section>
 
     </main>
@@ -773,8 +776,8 @@ details.cad>summary::-webkit-details-marker{display:none}
 
 <div id="toast" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navH) + var(--sab) + 14px);z-index:90;max-width:min(92vw,440px);background:var(--panel3);border:1px solid var(--line2);color:var(--ink);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:var(--sh)"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
-<link rel="stylesheet" href="dispatch.css?v=dispatch-v13">
-<script type="module" src="app.js?v=dispatch-v13"></script>
-<script type="module" src="dispatch.js?v=dispatch-v13"></script>
+<link rel="stylesheet" href="dispatch.css?v=dispatch-v14">
+<script type="module" src="app.js?v=dispatch-v14"></script>
+<script type="module" src="dispatch.js?v=dispatch-v14"></script>
 </body>
 </html>

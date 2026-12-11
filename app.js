@@ -1,5 +1,5 @@
 // IMAP Crash Tracker — driver app
-import { GROUPS, ALL_ROUTES, zoneName, KINDS, NS_ROADS, TEN_CODES } from "./routes.js";
+import { GROUPS, ALL_ROUTES, zoneName, KINDS, NS_ROADS, TEN_CODES, ALIASES, roadNames } from "./routes.js";
 import { alertKeys } from "./voice.js";
 
 // Address of your alert worker, e.g. "https://imap-crash-tracker.yourname.workers.dev".
@@ -154,7 +154,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     const code = ($("supCode")?.value || "").trim();
     if (code) {
       fetch(`${API_BASE}/api/sup-check`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: code }) })
-        .then(r => { if (r.ok) { supKey = code.toLowerCase(); store.set("imapct.supkey", supKey); supLabel(); refresh(); } else toast("Supervisor code not accepted."); })
+        .then(async r => { const j = await r.json().catch(() => ({})); if (r.ok && j.key) { supKey = j.key; store.set("imapct.supkey", supKey); supLabel(); refresh(); } else toast(j.error || "Supervisor code not accepted."); })
         .catch(() => {});
     }
     $("goBtn").disabled = true; $("goBtn").innerHTML = `<span class="spin"></span>Starting shift…`;
@@ -844,14 +844,19 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
   const supLabel = () => {
     $("supBtn").dataset.on = String(!!supKey);
     $("supBtn").innerHTML = `<svg class="i"><use href="#i-shield"/></svg>${supKey ? "Supervisor mode on — turn off" : "Enter supervisor code"}`;
-    $("createBtn").hidden = !supKey; $("unitsBox").hidden = !supKey; $("homeUnitsP").hidden = !supKey;
+    $("createBtn").hidden = !supKey; $("unitsBox").hidden = !supKey; $("homeUnitsP").hidden = !supKey; $("supSetBtn").hidden = !supKey;
     if (supKey) loadUnits();
   };
   // Supervisor: all active units, where they are and what call they're on (refreshed with the board).
   async function loadUnits() {
     if (!supKey) return;
     try {
-      const j = await (await fetch(`${API_BASE}/api/units?k=${encodeURIComponent(supKey)}`, { cache: "no-store" })).json();
+      const r = await fetch(`${API_BASE}/api/units?k=${encodeURIComponent(supKey)}`, { cache: "no-store" });
+      const j = await r.json();
+      if (r.status === 403) {   // the supervisor code was changed: this phone's old key no longer works
+        supKey = ""; store.del("imapct.supkey"); supLabel(); toast("The supervisor code was changed — enter the new code under More › Supervisor.", 8000);
+        return;
+      }
       if (j.error) return;
       const t = s => s ? new Date(s * (s > 1e12 ? 1 : 1000)).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
       const mins = ms => Math.round((Date.now() - ms) / 60000);
@@ -893,8 +898,9 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     $("supSave").disabled = true;
     try {
       const r = await fetch(`${API_BASE}/api/sup-check`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: code }) });
-      if (!r.ok) { toast("Supervisor code not accepted."); }
-      else { supKey = code.toLowerCase(); store.set("imapct.supkey", supKey); $("supIn").value = ""; $("supForm").hidden = true; supLabel(); paintOperator(); refresh(); toast("Supervisor mode on."); }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.key) { toast(j.error || "Supervisor code not accepted."); }
+      else { supKey = j.key; store.set("imapct.supkey", supKey); $("supIn").value = ""; $("supForm").hidden = true; supLabel(); paintOperator(); refresh(); toast("Supervisor mode on."); }
     } catch { toast("No connection — try again."); }
     $("supSave").disabled = false;
   });
@@ -1226,7 +1232,9 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     $("cadRadio").innerHTML = !r.onShift ? `<span class="warn">● Radio off shift (weekdays 5:20 AM–9:40 PM)</span>`
       : `<span class="${fresh ? "ok" : "bad"}">● Radio ${fresh ? "connected" : "not checking"}</span><span>Last transcription ${esc(ago(r.lastText))}</span>`
         + `<span${r.waiting ? ' class="warn"' : ""}>${r.waiting || 0} waiting</span><span${r.review ? ' class="warn"' : ""}>${r.review || 0} to review</span>`;
+    sets.radio = radioData?.items || [];
     document.querySelectorAll("#cadTabs [data-ct]").forEach(b => { const n = sets[b.dataset.ct]?.length; b.querySelector("i").textContent = b.dataset.ct === "mine" && !myU ? "" : n ? `(${n})` : ""; });
+    if (cadView === "radio") { $("cadUnitBar").hidden = true; radioRender(items); return; }
     const list = sets[cadView] || open;
     $("cadUnitBar").hidden = cadView !== "hist";
     if (cadView === "hist") {
@@ -1254,6 +1262,98 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
     $("cadList").innerHTML = list.length ? list.map(x => cadHtml(x, myU)).join("") : `<div class="cadempty">${empty}</div>`;
   }
   document.addEventListener("click", e => { if (e.target.id === "cadMore") { cadHistMax += 40; cadRender(); } });
+  // ---------- Unassigned radio: transmissions that aren't on any call; put one on a call by hand ----------
+  let radioData = null, radioAt = 0, radioPick = null;
+  async function radioLoad(force) {
+    if (!force && Date.now() - radioAt < 25000) return;
+    try { radioData = await (await fetch(`${API_BASE}/api/radio-unassigned`, { cache: "no-store" })).json(); radioAt = Date.now(); } catch {}
+  }
+  function radioRender(items) {
+    const list = radioData?.items || [];
+    const t = s => new Date(s * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    const okUrl = u => /^https:\/\/calls\.broadcastify\.com\/[^\s"'<>]+$/.test(u || "") ? u : "";
+    if (!radioData) { $("cadList").innerHTML = `<div class="cadempty">Loading radio traffic…</div>`; radioLoad(true).then(() => cadView === "radio" && cadRender()); return; }
+    const calls = items.slice(0, 60);   // today's calls, newest first
+    const opt = x => `<option value="${esc(x.no)}">#${esc(x.no)} · ${esc(x.type || "Call")} · ${esc([x.road, x.dir, x.mp != null ? `MM ${x.mp}` : ""].filter(Boolean).join(" ") || "no location")} · ${esc((x.units || []).map(u => "P-" + u).join(", ") || "unassigned")}</option>`;
+    $("cadList").innerHTML = `<p class="small" style="grid-column:1/-1;margin:0 2px 6px">IMAP radio that wasn't put on any call today. Tap <b>Put on a call</b> to add one — the AI then updates that call from it and notes why it was missed.</p>` +
+      (list.length ? list.map(r => `<div class="rx" data-rid="${esc(r.id)}">
+        <div class="rxt">${esc(t(r.at))}${(r.units || []).length ? ` · P-${esc(r.units.join(", P-"))}` : ""}${r.loc ? ` · ${esc(r.loc)}` : ""}</div>
+        “${esc(r.text)}”${r.note ? `<div class="rxn">Why it wasn't placed: ${esc(r.note)}</div>` : ""}
+        <div class="rxb">${okUrl(r.url) ? `<button type="button" class="aplay" data-au="${esc(okUrl(r.url))}">▶ Play</button>` : ""}
+          ${radioPick === r.id ? `<select class="rsel">${calls.map(opt).join("")}</select><button type="button" class="go" data-rgo="${esc(r.id)}">Put it on this call</button><button type="button" data-rcancel>Cancel</button>`
+            : `<button type="button" data-rpick="${esc(r.id)}">Put on a call</button>`}</div></div>`).join("")
+        : `<div class="cadempty">Nothing unassigned — every transmission with content is on a call.</div>`);
+  }
+  document.addEventListener("click", async e => {
+    const pick = e.target.closest?.("[data-rpick]"), go = e.target.closest?.("[data-rgo]"), cancel = e.target.closest?.("[data-rcancel]");
+    if (pick) { radioPick = pick.dataset.rpick; cadRender(); return; }
+    if (cancel) { radioPick = null; cadRender(); return; }
+    if (!go) return;
+    const box = go.closest(".rx"), no = box.querySelector(".rsel")?.value;
+    if (!no) return;
+    go.disabled = true; go.textContent = "Adding…";
+    try {
+      const r = await fetch(`${API_BASE}/api/radio-assign`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: go.dataset.rgo, no, by: me?.unit ? `P-${me.unit}` : "" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { alert(j.error || "Couldn't add it."); go.disabled = false; go.textContent = "Put it on this call"; return; }
+      alert(`Added to #${no}.${j.changed?.length ? `\nCall updated: ${j.changed.join(", ")}.` : ""}${j.why ? `\nWhy it was missed: ${j.why}` : ""}`);
+      radioPick = null; await radioLoad(true); cadRender(); loadCad();
+    } catch { alert("No connection — try again."); go.disabled = false; go.textContent = "Put it on this call"; }
+  });
+  // ---------- Unit status shift records (from the radio): clock in/out, lunch, history; supervisors can correct ----------
+  const US_COLORS = { "Available": "free", "On call": "busy", "Lunch": "stale", "Out of service": "offd", "Off duty": "offd", "Unconfirmed": "stale" };
+  async function loadUstat() {
+    try {
+      const j = await (await fetch(`${API_BASE}/api/unit-status`, { cache: "no-store" })).json();
+      const t = s => s ? new Date(s * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "—";
+      const list = Object.values(j.units || {}).sort((a, b) => (a.status === "Off duty") - (b.status === "Off duty") || +a.unit - +b.unit);
+      $("ustatCount").textContent = `(${list.filter(u => u.status !== "Off duty").length} on shift)`;
+      $("ustatList").innerHTML = list.length ? list.map(u => {
+        const hrs = u.shiftMin != null ? `${Math.floor(u.shiftMin / 60)}h ${u.shiftMin % 60}m` : "—";
+        const lunch = (u.lunches || []).map(l => `${t(l.start)}–${l.end ? t(l.end) : "now"}`).join(", ") || "—";
+        const hist = (u.history || []).slice().reverse().map(h => `<div class="us">${esc(t(h.at))} · ${esc(h.from || "")} → <b>${esc(h.to)}</b>${h.confirmed ? "" : " (unconfirmed)"}${h.applied === false ? " (not applied — older than the current status)" : ""}${h.why ? ` — ${esc(h.why)}` : ""}${h.text ? `<br><i>“${esc(h.text)}”</i>` : ""}</div>`).join("");
+        const fix = supKey ? `<div style="margin-top:6px">Correct status: <select data-usfix="${esc(u.unit)}"><option value="">—</option>${["Available", "On call", "Lunch", "Out of service", "Off duty", "Unconfirmed"].map(x => `<option>${x}</option>`).join("")}</select></div>` : "";
+        return `<details class="urow${u.status === "Off duty" ? " off" : ""}"><summary><b>P-${esc(u.unit)}</b> <span class="ubadge ${US_COLORS[u.status] || ""}">${esc(u.status)}${u.confirmed ? "" : " ?"}</span> <small>since ${esc(t(u.since))}${u.call ? ` · call #${esc(u.call)}` : ""}</small></summary>
+          <div class="us">Clock in ${esc(t(u.clockIn))} · Clock out ${esc(t(u.clockOut))} · Shift ${esc(hrs)} · Lunch ${esc(lunch)}</div>
+          <div class="us">Last transmission ${u.lastTx ? `${esc(t(u.lastTx.at))}: “${esc(u.lastTx.text)}”` : "—"}</div>${fix}
+          <div style="margin-top:6px">${hist || `<div class="us">No status changes yet.</div>`}</div></details>`;
+      }).join("") : `<div class="dc-empty">No units heard on the radio yet today.</div>`;
+    } catch {}
+  }
+  $("ustatBox").addEventListener("toggle", () => { if ($("ustatBox").open) loadUstat(); });
+  setInterval(() => { if ($("ustatBox").open) loadUstat(); }, 30000);
+  document.addEventListener("change", async e => {
+    const sel = e.target.closest?.("[data-usfix]"); if (!sel || !sel.value) return;
+    const note = prompt(`Correct P-${sel.dataset.usfix} to "${sel.value}". Note (optional):`) ?? null;
+    if (note === null) { sel.value = ""; return; }
+    const r = await fetch(`${API_BASE}/api/unit-status-fix`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: supKey, unit: sel.dataset.usfix, status: sel.value, note }) });
+    if (!r.ok) alert("Couldn't save the correction (supervisor code?)");
+    loadUstat();
+  });
+  // Supervisor mode: choose a new supervisor code (everyone else then signs in with it).
+  $("supSetBtn").addEventListener("click", async () => {
+    const code = (prompt("New supervisor code (6+ characters, case-sensitive)") || "").trim();
+    if (!code) return;
+    if (code.length < 6) return alert("Use at least 6 characters.");
+    if ((prompt("Type the new code again") || "").trim() !== code) return alert("Codes didn't match — nothing changed.");
+    try {
+      const r = await fetch(`${API_BASE}/api/sup-set`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: supKey, code }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.key) return alert(j.error || "Couldn't change the code.");
+      supKey = j.key; store.set("imapct.supkey", supKey); supLabel(); refresh();
+      alert("Supervisor code changed. Anyone else using supervisor mode needs the new code.");
+    } catch { alert("No connection — try again."); }
+  });
+  // Fine print under "Support this app": average daily running cost (from the worker).
+  async function costLine() {
+    try {
+      const j = await (await fetch(`${API_BASE}/api/cost`)).json();
+      const txt = j.avgDaily != null ? `Costs about $${j.avgDaily.toFixed(2)} a day to run (live radio feed${j.days > 1 ? `, ${j.days}-day average` : ""}).` : "";
+      document.querySelectorAll(".costline").forEach(e => { e.textContent = txt; });
+    } catch {}
+  }
+  costLine(); setInterval(costLine, 3600000);
   // "Clear call": tap once to arm, again to mark the call clear for everyone.
   document.addEventListener("click", async e => {
     const b = e.target.closest?.("[data-cadclear]"); if (!b) return;
@@ -1683,7 +1783,6 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
   const MM_URL = "https://services.arcgis.com/NuWFvHYDMVmmxMeM/ArcGIS/rest/services/NCDOT_Mile_Markers_Published_View/FeatureServer/0/query";
   const LOC_KEY = "imapct.loc";
   const OUR_ROADS = [...new Set(ALL_ROUTES.flatMap(r => r.seg.map(([rd]) => rd)))];
-  const roadNames = rd => rd === "US-52" ? ["US-52", "I-285"] : [rd];
   let posSentAt = 0;
   let locWatch = null, lastFix = null, lastQuery = { t: 0, lat: 0, lon: 0 }, mmHistory = [];
   const kmBetween = (a, b, c, d) => { const R = 6371, x = (c - a) * Math.PI / 180, y = (d - b) * Math.PI / 180;
@@ -1756,7 +1855,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
         where: `RouteName IN (${names})`, outFields: "RouteName,SignMP,Latitude,Longitude", returnGeometry: "false", f: "json" });
       const j = await (await fetch(`${MM_URL}?${q}`)).json();
       const signs = (j.features || []).map(f => f.attributes)
-        .map(a => ({ road: a.RouteName === "I-285" ? "US-52" : a.RouteName, mp: a.SignMP, d: kmBetween(lat, lon, a.Latitude, a.Longitude) }))
+        .map(a => ({ road: ALIASES[a.RouteName] || a.RouteName, mp: a.SignMP, d: kmBetween(lat, lon, a.Latitude, a.Longitude) }))
         .sort((x, y) => x.d - y.d);
       const s = signs[0];
       if (!s) { $("locRoad").textContent = "Not on a zone road"; $("locMM").textContent = ""; $("locSub").textContent = "No mile marker within a mile on our highways."; return; }
@@ -1884,10 +1983,10 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
   const signCache = new Map();
   // NCDOT mile-marker signs for one road between two mile markers (small queries, cached).
   function roadSigns(road, a, b) {
-    const rd = road === "I-285" ? "US-52" : road;
+    const rd = ALIASES[road] || road;
     const lo = Math.floor(Math.min(a, b)) - 1, hi = Math.ceil(Math.max(a, b)) + 1, key = `${rd}|${lo}|${hi}`;
     if (!signCache.has(key)) {
-      const names = rd === "US-52" ? "'US-52','I-285'" : `'${rd.replace(/'/g, "")}'`;
+      const names = roadNames(rd).map(n => `'${n.replace(/'/g, "")}'`).join(",");
       const q = new URLSearchParams({ where: `RouteName IN (${names}) AND SignMP >= ${lo} AND SignMP <= ${hi}`, outFields: "SignMP,Latitude,Longitude", returnGeometry: "false", f: "json" });
       signCache.set(key, fetch(`${MM_URL}?${q}`).then(r => r.json()).then(j => (j.features || []).map(f => f.attributes)
         .filter(x => Number.isFinite(x.Latitude) && Number.isFinite(x.SignMP)).sort((x, y) => x.SignMP - y.SignMP)).catch(() => { signCache.delete(key); return []; }));
@@ -2077,7 +2176,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       step = "units";
       try {
         const [uj, sj] = await Promise.all([
-          fetch(`${API_BASE}/api/units${supKey ? `?k=${encodeURIComponent(supKey)}` : ""}`, { cache: "no-store" }).then(r => r.json()),
+          fetch(`${API_BASE}/api/units`, { cache: "no-store" }).then(r => r.json()),
           fetch(`${API_BASE}/api/unit-status`, { cache: "no-store" }).then(r => r.json()).catch(() => ({}))]);
         const unitMarks = [];
         await Promise.all((uj.units || []).filter(u => u.pos?.road && u.pos.mp != null).map(async u => {

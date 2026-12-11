@@ -16,12 +16,16 @@ const elapsed = s => {
   return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
 };
 // Priority from the call type: P1 life/safety, P2 blocking or hazard, P3 routine.
-function prio(type) {
+function basePrio(type) {
   const t = String(type || "").toLowerCase();
   if (/crash|fire|hit and run|ambulance|fatal|entrap/.test(t)) return 1;
   if (/disabled|debris|blocked|traffic control|livestock|wrecker|reckless|intoxicated/.test(t)) return 2;
   return 3;
 }
+// Blocking a travel lane (said on the radio for this call): one step more urgent. A shoulder isn't a lane.
+const LANE_RE = /\b(?:in|blocking|blocked|block|taking up|sitting in|stopped in|stalled in)\s+(?:the\s+|a\s+|one\s+|two\s+|both\s+|all\s+)?(?:left|right|center|middle|travel|inside|outside|slow|fast|hov)?\s*lanes?\b|\blanes?\s+(?:is\s+|are\s+)?(?:blocked|closed|shut down)\b|\ball lanes\b|\b10[\s-]?53\b|\broad (?:is\s+)?blocked\b/i;
+const blocking = x => /road blocked|traffic control/i.test(x.type || "") || (x.log || []).some(l => LANE_RE.test(l.text || "")) || LANE_RE.test(x.lanes || "");
+function prio(x) { const p = basePrio(x.type); return blocking(x) ? Math.max(1, p - 1) : p; }
 const STATUS_CLS = { "Dispatched": "s-disp", "En route": "s-enr", "On scene": "s-ons", "Clear": "s-clr", "Completed": "s-clr", "Cancelled": "s-can", "Closed": "s-can" };
 const UNIT_CLS = { "On call": "u-oncall", "Available": "u-avail", "Lunch": "u-lunch", "Out of service": "u-oos", "Unconfirmed": "u-unk", "Off duty": "u-off" };
 const UNIT_ORDER = ["On call", "Available", "Lunch", "Out of service", "Unconfirmed", "Off duty"];
@@ -32,13 +36,13 @@ function paintCalls() {
   const box = $("dcCalls"); if (!box) return;
   if (!cad) { box.innerHTML = `<div class="dc-empty">Connecting to CAD…</div>`; return; }
   const items = (cad.items || []).filter(x => !CLOSED.has(x.status))
-    .sort((a, b) => prio(a.type) - prio(b.type) || (!(a.units || []).length ? -1 : 0) - (!(b.units || []).length ? -1 : 0) || b.at - a.at);
+    .sort((a, b) => prio(a) - prio(b) || (!(a.units || []).length ? -1 : 0) - (!(b.units || []).length ? -1 : 0) || b.at - a.at);
   $("dcCallsCount").textContent = items.length;
   box.innerHTML = items.length ? `<table class="dc-table"><thead><tr><th>Call</th><th>Type / Location</th><th>Units</th><th class="c-st">Status</th></tr></thead><tbody>${items.map(x => {
-    const p = prio(x.type), unas = !(x.units || []).length;
+    const p = prio(x), unas = !(x.units || []).length, lane = blocking(x);
     return `<tr class="dc-row p${p}${unas ? " unas" : ""}" data-call="${esc(x.no)}" tabindex="0">
       <td class="c-no"><span class="pbadge p${p}">P${p}</span>${esc(x.no)}<small>${esc(hm(x.at))} · ${esc(elapsed(x.at))}</small></td>
-      <td class="c-what"><b>${esc((x.type || "Call").toUpperCase())}</b><small>${esc(where(x))}${x.veh ? " · " + esc(x.veh) : ""}</small></td>
+      <td class="c-what"><b>${esc((x.type || "Call").toUpperCase())}</b>${lane ? `<span class="lanetag" title="Blocking a travel lane">LANE</span>` : ""}<small>${esc(where(x))}${x.veh ? " · " + esc(x.veh) : ""}</small></td>
       <td class="c-units">${unas ? `<span class="unas-tag">UNASSIGNED</span>` : x.units.map(u => `<span class="ubox">${esc(u)}</span>`).join("")}</td>
       <td class="c-st"><span class="schip ${STATUS_CLS[x.status] || "s-pend"}">${esc((x.status || "Pending").toUpperCase())}</span></td></tr>`;
   }).join("")}</tbody></table>` : `<div class="dc-empty">No active calls</div>`;
@@ -90,7 +94,7 @@ function paintStrip() {
   const act = items.filter(x => !CLOSED.has(x.status));
   $("dcActive").textContent = act.length;
   $("dcUnas").textContent = act.filter(x => !(x.units || []).length).length;
-  $("dcP1").textContent = act.filter(x => prio(x.type) === 1).length;
+  $("dcP1").textContent = act.filter(x => prio(x) === 1).length;
   const r = cad?.radio || {};
   const fresh = r.lastCheck && Date.now() / 1000 - r.lastCheck < 120;
   const el = $("dcRadioState");
@@ -109,7 +113,7 @@ async function loadUnits() {
   try {
     const [s, a] = await Promise.all([
       fetch(`${API_BASE}/api/unit-status`, { cache: "no-store" }).then(r => r.json()).catch(() => null),
-      fetch(`${API_BASE}/api/units${ctx.supKey ? `?k=${encodeURIComponent(ctx.supKey)}` : ""}`, { cache: "no-store" }).then(r => r.json()).catch(() => null)]);
+      fetch(`${API_BASE}/api/units`, { cache: "no-store" }).then(r => r.json()).catch(() => null)]);
     if (s) ustat = s;
     if (a?.units) appUnits = a.units;
   } catch {}
