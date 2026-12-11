@@ -32,8 +32,38 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
         if (what !== "pos") toast("Preview — not sent. The live app is unchanged.");
         return Promise.resolve(new Response(JSON.stringify({ ok: true, preview: true }), { status: 200, headers: { "Content-Type": "application/json" } }));
       }
+      // TEST call (preview only): a pretend crash at a real NCDOT camera on your zone, with a pretend unit
+      // P-300 on scene, so the console and map can be tried out. It never reaches the live app.
+      const u = String(url);
+      if (/\/api\/(cad\?|cad-item\?no=TEST|units|unit-status)/.test(u)) return previewTest(u, () => realFetch(url, opt));
       return realFetch(url, opt);
     };
+    let testCallP = null;
+    const makeTestCall = () => testCallP ||= (async () => {
+      const cams = await (await realFetch(`${API_BASE}/api/zone-cams`)).json().catch(() => null);
+      const mine = me ? myRoutes() : [];
+      const zones = (cams?.zones || []).filter(z => (z.cams || []).some(k => k.road && k.mp != null && k.img));
+      const z = zones.find(z => mine.includes(z.id)) || zones[0];
+      const k = z?.cams.filter(k => k.road && k.mp != null && k.img)[Math.floor(z.cams.length / 2)] || z?.cams.find(k => k.road && k.mp != null && k.img);
+      const now = Math.floor(Date.now() / 1000);
+      const road = k?.road || "I-40", mp = k?.mp ?? 189, dir = k?.dir || "Eastbound";
+      return { no: "TEST-001", day: "", at: now - 240, upd: now - 60, type: "Crash", status: "On scene", units: ["300"], road, dir, mp,
+        zones: [z?.name || z?.label || ""].filter(Boolean), veh: "Silver Honda Accord (TEST)", test: true, cam: k || null,
+        log: [{ at: now - 240, text: `TEST — Triad to 300, 10-50 PD ${road.replace(/^US-/, "")} ${String(dir).toLowerCase()} at the ${mp}, right shoulder`, status: "Dispatched", url: "" },
+              { at: now - 60, text: `TEST — 300 Triad, 10-23 on the 10-50, silver Honda Accord, one lane blocked`, status: "On scene", url: "" }] };
+    })();
+    async function previewTest(u, real) {
+      const t = await makeTestCall().catch(() => null);
+      const json = o => new Response(JSON.stringify(o), { status: 200, headers: { "Content-Type": "application/json" } });
+      if (!t) return real();
+      if (/cad-item\?no=TEST/.test(u)) return json({ item: t, point: null });
+      const r = await real(); let j = {}; try { j = await r.clone().json(); } catch { return r; }
+      if (/\/api\/cad\?/.test(u)) return json({ ...j, items: [t, ...(j.items || []).filter(x => x.no !== t.no)] });
+      if (/\/api\/units/.test(u)) return json({ ...j, units: [...(j.units || []).filter(x => x.unit !== "300"),
+        { unit: "300", test: true, pos: { road: t.road, mp: Math.round((t.mp - 0.4) * 10) / 10, dir: t.dir, at: Date.now() - 30000, zone: t.zones[0] || "" }, call: { no: t.no, type: t.type, status: t.status, open: true } }] });
+      if (/\/api\/unit-status/.test(u)) return json({ ...j, units: { ...(j.units || {}), 300: { unit: "300", status: "On call", confirmed: true, since: t.upd, call: t.no } } });
+      return r;
+    }
     $("pvTag").hidden = false;
   }
 
@@ -1949,7 +1979,7 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       const cadMarks = [];
       await Promise.all((cadData?.items || []).filter(x => !cadClosed(x)).map(async x => {
         const pt = await mmPoint(x.road, x.mp); if (!pt) return;
-        cadMarks.push(L.marker(pt, { icon: mk("cad", "C", 22) }).bindPopup(`<b>#${esc(x.no)} · ${esc(x.type || "Call")}</b><div class="muted">${esc(where(x))}</div><div style="margin-top:4px">${esc((x.units || []).map(u => "P-" + u).join(", ") || "Unassigned")} · ${esc(x.status || "")}</div><div class="pp"><button type="button" data-opencad="${esc(x.no)}">Open call</button></div>`));
+        cadMarks.push(L.marker(pt, { icon: mk("cad", "C", 22) }).bindPopup(`<b>#${esc(x.no)} · ${esc(x.type || "Call")}</b>${x.cam?.img ? `<img src="${esc(bust(x.cam.img))}" alt=""><div class="muted">${esc(x.cam.name || "NCDOT camera")}</div>` : ""}<div class="muted">${esc(where(x))}</div><div style="margin-top:4px">${esc((x.units || []).map(u => "P-" + u).join(", ") || "Unassigned")} · ${esc(x.status || "")}</div><div class="pp"><button type="button" data-opencad="${esc(x.no)}">Open call</button></div>`));
         bounds.push(pt); nCad++;
       }));
       mapLayers.cad.clearLayers(); cadMarks.forEach(m => m.addTo(mapLayers.cad));
