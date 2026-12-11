@@ -1947,10 +1947,24 @@ const VAPID_PUBLIC = "BNjjx28kikzySU7GndCFOYcwjuOJX9wWzhlhHMv2kGe_NHVWGDp6RXMHxj
       map.on("popupopen", e => { const el = e.popup.getElement(); el?.querySelector("[data-opencad]")?.addEventListener("click", ev => { map.closePopup(); window.imapOpenCall(ev.currentTarget.dataset.opencad); }); });
     }
   }
+  // Asks TomTom for one traffic tile and says plainly what went wrong if the colours can't load.
+  async function trafficCheck() {
+    if (!TOMTOM_MAP_KEY) return;
+    if (!map) { toast("Traffic will show once the map has loaded."); return; }
+    if (map.getZoom() < 7) { toast("Zoom in to see traffic colours."); return; }
+    const c = map.getCenter(), z = Math.max(7, Math.min(18, Math.round(map.getZoom())));
+    const n = 2 ** z, x = Math.floor((c.lng + 180) / 360 * n), y = Math.floor((1 - Math.log(Math.tan(c.lat * Math.PI / 180) + 1 / Math.cos(c.lat * Math.PI / 180)) / Math.PI) / 2 * n);
+    try {
+      const r = await fetch(`https://api.tomtom.com/traffic/map/4/tile/flow/relative0-dark/${z}/${x}/${y}.png?key=${encodeURIComponent(TOMTOM_MAP_KEY)}`, { cache: "no-store" });
+      if (r.ok) { toast("Traffic on — green is moving, orange slow, red stopped."); return; }
+      const why = (await r.text().catch(() => "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+      toast(`Traffic didn't load: TomTom answered ${r.status}${why ? " — " + why : ""}`, 9000);
+    } catch (e) { toast(`Traffic didn't load: couldn't reach TomTom (${String(e?.message || e).slice(0, 60)})`, 9000); }
+  }
   document.querySelectorAll('[data-layer="traffic"]').forEach(b => { b.hidden = !TOMTOM_MAP_KEY; b.setAttribute("aria-pressed", String(mapOn.traffic)); });
   document.querySelectorAll("[data-layer]").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.layer; mapOn[k] = !mapOn[k]; b.setAttribute("aria-pressed", String(mapOn[k]));
-    if (k === "traffic") store.set("imapct.traffic", mapOn.traffic ? "on" : "off");
+    if (k === "traffic") { store.set("imapct.traffic", mapOn.traffic ? "on" : "off"); if (mapOn.traffic) trafficCheck(); }
     if (!map || !mapLayers[k]) return;
     if (mapOn[k]) mapLayers[k].addTo(map); else map.removeLayer(mapLayers[k]);
     if (k === "cam" && mapOn.cam) mapDraw();
